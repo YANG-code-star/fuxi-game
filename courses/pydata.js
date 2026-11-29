@@ -729,6 +729,229 @@ window.ReviewRPG.courses.push({
           explain: '实际中估计抽样分布需要假设总体分布；若不想假设——把样本当总体代表，在样本中反复有放回抽样，得到统计量的波动及其方差。这就是 bootstrap 的精髓。'
         }
       ]
-    }
+    },
+  {
+    "title": "第10章 动手实操特训（上机题）",
+    "stages": 2,
+    "monsterPool": [
+      {
+        "emoji": "💻",
+        "name": "运行时巨兽"
+      },
+      {
+        "emoji": "🐞",
+        "name": "Bug虫"
+      }
+    ],
+    "boss": {
+      "emoji": "🐍",
+      "name": "实战试炼者"
+    },
+    "questions": [
+      {
+        "type": "blank",
+        "tag": "上机实操",
+        "stem": "【上机题】自己运行下面的代码，把输出结果原样填进空格（提示：直接复制运行结果）：\nnums = [10, 20, 30, 40, 50]\nprint(nums[1:4])",
+        "answers": [
+          "[20,30,40]"
+        ],
+        "explain": "【知识点】列表切片：左闭右开区间\n【详解】nums[1:4] 表示从下标 1 取到下标 4 之前（不含 4），即取下标 1、2、3 的元素 → [20, 30, 40]。下标从 0 开始数：10 是 0 号，20 是 1 号。切片不修改原列表，返回新列表。\n【延伸】nums[:3] 取前 3 个；nums[-2:] 取最后 2 个；nums[::2] 隔一个取一个。"
+      },
+      {
+        "type": "blank",
+        "tag": "NumPy",
+        "stem": "【上机题】运行下面的代码（或先心算再验证），把输出填进空格：\nimport numpy as np\na = np.arange(6)\nprint(a.reshape(2, 3).sum())",
+        "answers": [
+          "15"
+        ],
+        "explain": "【知识点】numpy 数组：arange / reshape / 聚合\n【参考代码】np.arange(6) 生成 [0 1 2 3 4 5]（含头不含尾）；reshape(2, 3) 变成 2 行 3 列但元素不变；.sum() 对全部元素求和 → 0+1+2+3+4+5 = 15。\n【详解】reshape 不增删元素，各维乘积必须等于元素总数；sum() 默认对所有元素聚合，也可以用 axis 参数按列（axis=0）或按行（axis=1）聚合。"
+      },
+      {
+        "type": "blank",
+        "tag": "NumPy",
+        "stem": "【上机题】布尔索引：运行下面的代码，输出的数字是____\nimport numpy as np\na = np.array([3, 8, 12, 5, 20])\nprint(a[a > 6].size)",
+        "answers": [
+          "3"
+        ],
+        "explain": "【知识点】numpy 布尔索引（掩码筛选）\n【详解】a > 6 得到掩码 [False, True, True, False, True]；a[掩码] 只保留 True 位置的元素 → [8, 12, 20]；.size 是元素个数 = 3。\n【延伸】统计满足条件的个数还可以直接写 (a > 6).sum()；这和 Excel 的\"条件计数\"、SPSS 的\"选择个案\"是同一思想。"
+      },
+      {
+        "type": "blank",
+        "tag": "pandas",
+        "stem": "【上机题】loc 按标签取数：运行下面的代码，输出是____\nimport pandas as pd\ndf = pd.DataFrame({\"x\": [1, 2, 3]}, index=[\"a\", \"b\", \"c\"])\nprint(df.loc[\"b\", \"x\"])",
+        "answers": [
+          "2"
+        ],
+        "explain": "【知识点】pandas 取数：loc vs iloc\n【详解】loc 按\"标签\"取：df.loc[\"b\", \"x\"] = 行标签 b、列名 x 交叉处的值 = 2。iloc 按\"整数位置\"取：df.iloc[2, 0] 才是 3（第 3 行第 1 列）。\n【记忆】loc = location（标签），iloc = integer location（位置）。这是期末必考易混点。"
+      },
+      {
+        "type": "blank",
+        "tag": "pandas",
+        "stem": "【上机题】缺失值与聚合：运行下面的代码，输出是____（填 3 或 3.0 都算对）\nimport pandas as pd\nimport numpy as np\ns = pd.Series([1, 2, np.nan])\nprint(s.sum())",
+        "answers": [
+          "3"
+        ],
+        "explain": "【知识点】pandas 聚合自动跳过缺失值（skipna）\n【详解】np.nan 是缺失值标记。pandas 的 sum()/mean() 等聚合默认 skipna=True，自动忽略 NaN → 1 + 2 = 3.0。\n【对比】numpy 的 np.array([1, 2, np.nan]).sum() 会得到 nan——pandas 帮你处理了缺失值，这是它适合数据分析的原因之一。"
+      },
+      {
+        "type": "blank",
+        "tag": "pandas",
+        "stem": "【上机题】频数统计：运行下面的代码，输出是____\nimport pandas as pd\ns = pd.Series([\"男\", \"女\", \"男\", \"男\", \"女\"])\nprint(s.value_counts()[\"男\"])",
+        "answers": [
+          "3"
+        ],
+        "explain": "【知识点】value_counts 频数统计\n【详解】value_counts() 按\"男 3、女 2\"计数并按频数从高到低返回；再用 [\"男\"] 取出男的频数 3。\n【延伸】这就是用 Python 实现 SPSS 的【频率】分析；画条形图可用 s.value_counts().plot(kind=\"bar\")。"
+      },
+      {
+        "type": "blank",
+        "tag": "Python基础",
+        "stem": "【上机题】循环与 range：运行下面的代码，输出是____\ns = 0\nfor i in range(1, 10, 2):\n    s += i\nprint(s)",
+        "answers": [
+          "25"
+        ],
+        "explain": "【知识点】range 三参数与累加器\n【详解】range(1, 10, 2) 生成 1, 3, 5, 7, 9（从 1 开始、到 10 之前结束、步长 2，左闭右开），累加 1+3+5+7+9 = 25。\n【易错】左闭右开：终值 10 不会取到；步长决定\"隔几个取一个\"。"
+      },
+      {
+        "type": "blank",
+        "tag": "列表推导式",
+        "stem": "【上机题】列表推导式：运行下面的代码，输出是____\nnums = [1, 2, 3, 4]\nprint(sum([x * x for x in nums if x % 2 == 0]))",
+        "answers": [
+          "20"
+        ],
+        "explain": "【知识点】列表推导式 [表达式 for 元素 in 序列 if 条件]\n【详解】条件 x % 2 == 0 筛出偶数 2 和 4；对每个求平方得 [4, 16]；sum 求和 = 20。\n【延伸】等价的传统写法是 for 循环 + if 判断 + append。列表推导式是 Pythonic 风格的核心写法。"
+      },
+      {
+        "type": "blank",
+        "tag": "字典",
+        "stem": "【上机题】字典操作：运行下面的代码，输出是____\nd = {\"a\": 1, \"b\": 2}\nd[\"c\"] = d[\"a\"] + d[\"b\"]\nprint(len(d))",
+        "answers": [
+          "3"
+        ],
+        "explain": "【知识点】字典：动态增键与 len\n【详解】d[\"c\"] = 3 直接新增键值对；len(d) 数的是键的个数 → a、b、c 共 3 个。\n【易错】访问不存在的键 d[\"z\"] 会 KeyError，但赋值 d[\"z\"] = 1 是合法的\"新增\"。"
+      },
+      {
+        "type": "blank",
+        "tag": "上机实操",
+        "stem": "【上机任务】用 numpy 计算 [45, 78, 62, 90, 33, 55] 的标准差，保留 2 位小数填进空格。\n参考写法：\nimport numpy as np\ndata = [45, 78, 62, 90, 33, 55]\nprint(round(np.std(data), 2))",
+        "answers": [
+          "19.17"
+        ],
+        "explain": "【知识点】标准差的两种口径：总体 vs 样本\n【参考代码】np.std(data) ≈ 19.17（默认 ddof=0，除以 n，是\"总体标准差\"）。\n【详解】均值 60.5；离差平方和 2205.5；除以 n=6 得方差 ≈ 367.58；开方 ≈ 19.17。\n【重要对比】SPSS 的【描述】输出的是\"样本标准差\"（除以 n−1）≈ 21.00。同一数据两种口径结果不同，答题先看清题目要求；np.std(data, ddof=1) 可得到样本口径。"
+      },
+      {
+        "type": "blank",
+        "tag": "参数估计",
+        "stem": "【上机任务】7 名同学的测验得分 x = [5, 7, 8, 8, 10, 10, 12]，计算样本均值，保留 2 位小数填进空格。\n参考写法：\nimport numpy as np\nprint(round(np.mean(x), 2))",
+        "answers": [
+          "8.57"
+        ],
+        "explain": "【知识点】样本均值是总体均值的估计量\n【参考代码】np.mean(x) = 60 / 7 ≈ 8.5714 → 保留 2 位 = 8.57。\n【延伸】有了均值还可以进一步算样本标准差（≈ 2.44），进而构造均值的置信区间——这正是参数估计一章的实操闭环。"
+      },
+      {
+        "type": "single",
+        "tag": "Matplotlib",
+        "stem": "补全代码，让画出的折线图显示出来：\nimport matplotlib.pyplot as plt\nx = [1, 2, 3]\ny = [2, 4, 6]\nplt.plot(x, y)\nplt.____",
+        "options": [
+          "show()",
+          "plot()",
+          "print()",
+          "display()"
+        ],
+        "answer": 0,
+        "explain": "【知识点】matplotlib 绘图三步流程\n【详解】plot() 负责把数据画到画布上，show() 负责把画布显示出来；只有 plot 没有 show 时，脚本方式运行窗口不会弹出。\n【延伸】Jupyter Notebook 里可用 %matplotlib inline 让图直接嵌在输出格；plt.title / plt.xlabel / plt.legend 用于装饰图形。"
+      },
+      {
+        "type": "single",
+        "tag": "pandas",
+        "stem": "把成绩表按\"分数\"从高到低排序（补全参数名）：\ndf.sort_values(by=\"分数\", ____=False)",
+        "options": [
+          "ascending",
+          "descending",
+          "reverse",
+          "order"
+        ],
+        "answer": 0,
+        "explain": "【知识点】sort_values 排序\n【详解】ascending=False 表示降序（从高到低）；参数名就是 ascending（升序，默认 True），没有 descending 这个参数。\n【延伸】多列排序写 by=[\"班级\", \"分数\"], ascending=[True, False]；按索引排用 sort_index()。这等价于 SPSS 的\"排序个案\"。"
+      },
+      {
+        "type": "single",
+        "tag": "pandas",
+        "stem": "统计每个班级的平均分（补全方法名）：\ndf.____(\"班级\")[\"分数\"].mean()",
+        "options": [
+          "groupby",
+          "pivot",
+          "merge",
+          "sort"
+        ],
+        "answer": 0,
+        "explain": "【知识点】groupby 分组聚合\n【详解】groupby(\"班级\") 先按班级分组，再对每组 [\"分数\"].mean() 求平均。口诀：分组 → 聚合 → 合并。\n【延伸】等价于 SPSS 的\"均值比较/拆分文件\"；一次算多个统计量可用 df.groupby(\"班级\")[\"分数\"].agg([\"mean\", \"max\", \"count\"])。"
+      },
+      {
+        "type": "single",
+        "tag": "pandas",
+        "stem": "按\"学号\"把两张表横向合并成一张宽表（补全函数名）：\nresult = pd.____(df1, df2, on=\"学号\")",
+        "options": [
+          "merge",
+          "concat",
+          "append",
+          "stack"
+        ],
+        "answer": 0,
+        "explain": "【知识点】表的合并\n【详解】merge 按\"键\"合并（类似 SQL 的 JOIN、SPSS 的\"合并文件→添加变量\"），on 指定连接键；concat 是沿行/列方向直接拼接，不按键匹配。\n【易错】键有重复时会合并出多行，合并前最好确认键唯一。"
+      },
+      {
+        "type": "single",
+        "tag": "NumPy",
+        "stem": "【找错】下面的代码运行会报错，怎样修改才能正确输出？\nimport numpy as np\na = np.array([1, 2, 3, 4, 5, 6])\nprint(a.reshape(2, 2))",
+        "options": [
+          "改成 a.reshape(3, 2)",
+          "改成 a.reshape(2, 4)",
+          "改成 a.reshape(4, 2)",
+          "把 print(a.reshape(2, 2)) 改成 print(a + 1)"
+        ],
+        "answer": 0,
+        "explain": "【知识点】reshape 的维度约束\n【详解】reshape 各维乘积必须等于元素总数：2×2=4 ≠ 6，所以报错；3×2=6 ✓ 正确。2×4=8、4×2=8 都不等于 6。\n【延伸】还可以写 a.reshape(2, 3)、a.reshape(6)、a.reshape(-1, 2)（-1 表示该维自动推算）。"
+      },
+      {
+        "type": "single",
+        "tag": "pandas",
+        "stem": "【找错】运行 df[\"分数\"] 报 KeyError: 分数，df 的创建代码是：\ndf = pd.DataFrame({\"score\": [90, 80, 85]})\n最简单可靠的改法是？",
+        "options": [
+          "把取数改成 df[\"score\"]",
+          "把取数改成 df[分数]",
+          "改成 df.keys(\"分数\")",
+          "改成 df.列(\"分数\")"
+        ],
+        "answer": 0,
+        "explain": "【知识点】KeyError：键/列名不存在\n【详解】创建时列名是英文 score，取数却用了中文\"分数\"——列名必须与创建时完全一致（区分大小写）。\n【延伸】df.columns 可查看全部列名；想用中文列名可在创建时就写中文，或 df.rename(columns={\"score\": \"分数\"}) 改名。"
+      },
+      {
+        "type": "single",
+        "tag": "随机数",
+        "stem": "【模拟实验】用 dice = np.random.randint(1, 7, 10000) 模拟掷骰子 1 万次，再运行 (dice == 6).mean()，结果应该最接近？",
+        "options": [
+          "约 0.167",
+          "约 0.25",
+          "约 0.5",
+          "约 0.833"
+        ],
+        "answer": 0,
+        "explain": "【知识点】用频率估计概率 + 大数定律\n【详解】randint(1, 7) 含头不含尾，生成 1~6 的均匀随机整数；P(掷出 6) = 1/6 ≈ 0.167。(dice == 6).mean() 就是\"6 点出现的频率\"，模拟 1 万次后非常接近理论概率。\n【延伸】每次运行结果略有不同——这正是随机模拟的特点；次数越多越稳定，这就是大数定律。np.random.seed(42) 可固定随机种子让结果可复现。"
+      },
+      {
+        "type": "single",
+        "tag": "Seaborn",
+        "stem": "用 seaborn 画\"各班级分数分布\"的箱线图（补全函数名）：\nimport seaborn as sns\nsns.____(data=df, x=\"班级\", y=\"分数\")",
+        "options": [
+          "boxplot",
+          "barplot",
+          "lineplot",
+          "histplot"
+        ],
+        "answer": 0,
+        "explain": "【知识点】seaborn 分类统计图\n【详解】boxplot 箱线图展示中位数、四分位数和离群值，适合\"分类变量 × 数值变量\"的分布比较；barplot 柱高默认是均值并带置信区间。\n【延伸】看分布用 histplot，看趋势用 lineplot。箱线图也是 SPSS【图形→图表构建器】的常见图型。"
+      }
+    ]
+  }
   ]
 });
