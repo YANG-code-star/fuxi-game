@@ -376,16 +376,15 @@ body.dfull #app{ max-width:none; padding:10px 14px 20px; }
 #touchBtns .tbtn{ width:56px; height:56px; border-radius:50%; border:2px solid rgba(251,191,36,.6); background:rgba(20,24,44,.72); color:#fbbf24; font-size:15px; font-weight:900; line-height:1.05; padding:0; }
 #touchBtns .tbtn span{ font-size:9px; font-weight:700; color:var(--dim); }
 #touchBtns .tbtn:active{ background:rgba(192,132,252,.5); }
-#rotateHint{ position:fixed; inset:0; z-index:200; background:rgba(5,8,20,.94); display:none; align-items:center; justify-content:center; text-align:center; }
-#rotateHint>div{ font-size:19px; font-weight:900; line-height:1.7; }
-#rotateHint span{ display:block; font-size:13px; font-weight:400; color:var(--dim); margin:8px 0 14px; }
+#rotateHint{ position:fixed; left:50%; top:8px; transform:translateX(-50%); z-index:90; background:rgba(5,8,20,.9); border:1px solid rgba(192,132,252,.5); border-radius:10px; padding:7px 14px; display:none; text-align:center; pointer-events:none; }
+#rotateHint>div{ font-size:13px; font-weight:800; line-height:1.4; }
 @media (pointer: coarse){
   body.touch #screen-dungeon:not(.hidden) #joyZone{ display:block; }
   body.touch #screen-dungeon:not(.hidden) #touchBtns{ display:grid; }
   body.touch #screen-dungeon:not(.hidden) #battleHint{ display:none; }
-  body.touch #screen-dungeon:not(.hidden) #rotateHint{ display:flex; }
 }
 @media (pointer: coarse) and (orientation: portrait){
+  body.touch #screen-dungeon:not(.hidden) #rotateHint{ display:flex; }
 }
 @media (pointer: coarse) and (max-width: 900px){
   .d-overlay{ position:fixed; inset:0; background:rgba(4,7,20,.94); z-index:60; align-items:flex-start; }
@@ -1842,7 +1841,7 @@ const Dungeon = {
         <button class="tbtn" data-act="f">F<br><span>杀招</span></button>
         <button class="tbtn" data-act="c">C<br><span>蛊虫</span></button>
       </div>
-      <div id="rotateHint"><div>🔄 请横屏游玩<br><span>旋转手机后自动进入游戏</span></div></div>`;
+      <div id="rotateHint"><div>🔄 请横屏游玩，体验更佳</div></div>`;
     const cv = $('#dCanvas');
     this.ctx = cv.getContext('2d');
     const s = this.s;
@@ -1877,6 +1876,16 @@ const Dungeon = {
       document.addEventListener('fullscreenchange', () => setTimeout(() => this.fitCanvas(), 60));
     }
     this.bindTouchControls();
+    // 手机：直接横屏模式启动——自动全屏并锁定横屏（需在点击进入的手势内调用才生效）
+    if(document.body.classList.contains('touch')){
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if(req){
+        const p = req.call(el);
+        const lock = () => { const so = window.screen.orientation; if(so && so.lock) so.lock('landscape').catch(() => {}); };
+        if(p && p.then) p.then(lock).catch(() => {}); else lock();
+      }
+    }
   },
   /* 触屏：虚拟摇杆 + 功能按钮（仅触摸设备显示） */
   bindTouchControls(){
@@ -1985,6 +1994,9 @@ const Dungeon = {
   cleanup(){
     this.stopLoop();
     this.s = null;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    const exit = document.exitFullscreen || document.webkitExitFullscreen;
+    if(fsEl && exit) exit.call(document);
   },
 
   /* ---------- 关卡生成：房间+走廊大地图 ---------- */
