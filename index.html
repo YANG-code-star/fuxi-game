@@ -379,7 +379,6 @@ body.dfull #app{ max-width:none; padding:10px 14px 20px; }
 #rotateHint{ position:fixed; inset:0; z-index:200; background:rgba(5,8,20,.94); display:none; align-items:center; justify-content:center; text-align:center; }
 #rotateHint>div{ font-size:19px; font-weight:900; line-height:1.7; }
 #rotateHint span{ display:block; font-size:13px; font-weight:400; color:var(--dim); margin:8px 0 14px; }
-#rotateHint.dismissed{ display:none; }
 @media (pointer: coarse){
   body.touch #screen-dungeon:not(.hidden) #joyZone{ display:block; }
   body.touch #screen-dungeon:not(.hidden) #touchBtns{ display:grid; }
@@ -387,7 +386,6 @@ body.dfull #app{ max-width:none; padding:10px 14px 20px; }
   body.touch #screen-dungeon:not(.hidden) #rotateHint{ display:flex; }
 }
 @media (pointer: coarse) and (orientation: portrait){
-  body.touch #screen-dungeon:not(.hidden) #rotateHint.dismissed{ display:none; }
 }
 @media (pointer: coarse) and (max-width: 900px){
   .d-overlay{ position:fixed; inset:0; background:rgba(4,7,20,.94); z-index:60; align-items:flex-start; }
@@ -1844,7 +1842,7 @@ const Dungeon = {
         <button class="tbtn" data-act="f">F<br><span>杀招</span></button>
         <button class="tbtn" data-act="c">C<br><span>蛊虫</span></button>
       </div>
-      <div id="rotateHint"><div>🔄 请横屏游玩<br><span>竖屏画面过小——旋转手机后自动适配</span><button class="btn ghost" id="rotDismiss">知道了</button></div></div>`;
+      <div id="rotateHint"><div>🔄 请横屏游玩<br><span>旋转手机后自动进入游戏</span></div></div>`;
     const cv = $('#dCanvas');
     this.ctx = cv.getContext('2d');
     const s = this.s;
@@ -1932,16 +1930,16 @@ const Dungeon = {
     const hint = document.querySelector('#battleHint');
     if(hint && isTouch) hint.innerHTML = '📱 左下摇杆移动 · 右侧按钮互动/技能 · 自动瞄准开火 · 顶部可查图鉴/暂停';
     // 横屏引导关闭
-    const rot = document.querySelector('#rotDismiss');
-    if(rot) rot.onclick = () => { const rh = document.querySelector('#rotateHint'); if(rh) rh.classList.add('dismissed'); };
   },
 
   /* 画布按窗口自适应放大：CSS 尺寸取「宽度/高度都能放下」的最大值，并按比例提升分辨率保证清晰 */
   fitCanvas(){
     const cv = $('#dCanvas'); if(!cv) return;
-    const availW = Math.max(320, window.innerWidth - 44);
-    const availH = Math.max(300, window.innerHeight - 158);
-    const scale = Math.min(availW / D_W, availH / D_H, 2.2);
+    const touchUI = document.body.classList.contains('touch');
+    const tbEl = document.querySelector('#dTopbar');
+    const availW = Math.max(320, window.innerWidth - (touchUI ? 12 : 44));
+    const availH = Math.max(280, window.innerHeight - (touchUI && tbEl ? tbEl.offsetHeight + 10 : 158));
+    const scale = Math.min(availW / D_W, availH / D_H, touchUI ? 3.2 : 2.2);
     cv.style.width = Math.round(D_W * scale) + 'px';
     cv.style.height = Math.round(D_H * scale) + 'px';
     const rs = Math.max(1, Math.min(2.5, scale * (window.devicePixelRatio || 1)));
