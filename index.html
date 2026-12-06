@@ -3039,6 +3039,8 @@ const Dungeon = {
     return best ? Math.atan2(best.y - p.y, best.x - p.x) : 0;
   },
   useNest(nest){
+    const s = this.s;
+    if(nest.used || nest.cool) return;   // 已收服或答错封印：本层不可再用
     const dg = Save.data.dungeon;
     const owned = new Set(dg.gus.map(g => g.id));
     const pool = D_GU.filter(g => !owned.has(g.id));
@@ -3750,7 +3752,7 @@ const Dungeon = {
         return { kind: 'shrine', obj: sh, x: sh.x, y: sh.y, text: 'E · 杀招传承碑（答题习得技能）' };
       }
     }
-    if(s.guNest && Save.data.dungeon.gus.length < D_GU.length && Math.hypot(s.guNest.x - p.x, s.guNest.y - p.y) < 52){
+    if(s.guNest && !s.guNest.used && !s.guNest.cool && Save.data.dungeon.gus.length < D_GU.length && Math.hypot(s.guNest.x - p.x, s.guNest.y - p.y) < 52){   // 已收服 / 答错封印后不可再互动
       return { kind: 'nest', obj: s.guNest, x: s.guNest.x, y: s.guNest.y, text: 'E · 蛊巢（答题收服核心蛊）' };
     }
     if(s.garden && !s.garden.cool && Save.data.dungeon.gus.length &&
@@ -5931,7 +5933,7 @@ const Dungeon = {
         ctx.globalAlpha = 1;
       }
     }
-    // 蛊巢：编织巢底座 + 蛋（未收服时轻微脉动，已收服变暗）
+    // 蛊巢：编织巢底座 + 蛋（未收服时轻微脉动，已收服 / 答错封印后变暗）
     if(s.guNest){
       const gx = sx(s.guNest.x), gy = sy(s.guNest.y);
       if(gx > -40 && gx < D_W + 40 && gy > -40 && gy < D_H + 40){
@@ -5941,8 +5943,9 @@ const Dungeon = {
         ctx.lineWidth = 2;
         ctx.beginPath(); ctx.ellipse(gx, gy + 13, 19, 9, 0, 0, Math.PI * 2); ctx.stroke();
         ctx.beginPath(); ctx.ellipse(gx, gy + 13, 13, 5.5, 0, 0, Math.PI * 2); ctx.stroke();
-        ctx.globalAlpha = s.guNest.used ? 0.35 : 1;
-        const gp = s.guNest.used ? 1 : 1 + Math.sin(performance.now() / 300) * 0.09;
+        const nestOff = s.guNest.used || s.guNest.cool;
+        ctx.globalAlpha = nestOff ? 0.35 : 1;
+        const gp = nestOff ? 1 : 1 + Math.sin(performance.now() / 300) * 0.09;
         this.emoji('🥚', gx, gy, 26 * gp);
         ctx.globalAlpha = 1;
       }
