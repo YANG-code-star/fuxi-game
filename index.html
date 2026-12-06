@@ -1637,7 +1637,7 @@ const D_BUFFS = [
   { id: 'proj',  name: '弹丸 +1',       desc: '每次射击多发射一颗弹丸', cap: 2 },
   { id: 'coin',  name: '金币获取 +25%', desc: '击杀怪物掉落的金币更多', cap: 3 }
 ];
-/* 杀招传承技能池（蛊真人联动）：答题习得，本局有效，Q/F释放主动技，三气归来为被动 */
+/* 杀招传承技能池（蛊真人联动）：答题习得，本局有效。主动技 Q/F 释放；带 passive 的进被动槽自动生效 */
 const D_SKILLS = [
   { id: 'wanliFeijian',   name: '万里飞剑',   dao: '剑道', desc: '剑光如白虹贯穿直线，路径上所有怪物受高额伤害', cd: 15, color: '#e2e8f0' },
   { id: 'jinsijian',      name: '金丝剑',     dao: '剑道', desc: '周身金丝无差别爆发，210px内怪物受伤+击退', cd: 12, color: '#fbbf24' },
@@ -1649,6 +1649,23 @@ const D_SKILLS = [
   { id: 'wujinxuangguang', name: '五禁玄光气', dao: '禁道', desc: '五色光幕展开，禁锢360px内怪物4秒（定身+停射）', cd: 25, color: '#c084fc' },
   { id: 'xuepiaoliu',     name: '血漂流',     dao: '血道', desc: '血光裹身沿移动方向急冲160px，期间无敌0.4秒', cd: 8,  color: '#ef4444' },
   { id: 'sanqiguilai',    name: '三气归来',   dao: '气道', desc: '【被动】死亡时自动触发一次：三色气浪爆开，满血复活+2秒无敌+击退周围怪物', cd: 0, color: '#fde68a', passive: true },
+  { id: 'nianshouzhaolai',   name: '年兽召来',   dao: '宙道', desc: '召来 2 头年兽助战 14 秒：追击怪物撕咬、替你挡下敌方子弹；尊者面前会胆怯（伤害减半）。以年蛊为核多召 1 头，以似水流年蛊为核则召来年兽大军（含太古年兽）', cd: 40, color: '#fbbf24' },
+  { id: 'hunshouzhaolai',    name: '魂兽召来',   dao: '魂道', desc: '召来 3 只魂兽扑向怪物，贴身自爆造成范围伤害，死战不退', cd: 24, color: '#93c5fd' },
+  { id: 'doushenbingzu',     name: '豆神兵卒',   dao: '木道', desc: '撒豆成兵 15 秒：黄豆兵卒×2 近战、绿豆兵卒远程射箭、白豆兵卒跟在你身边疗伤', cd: 45, color: '#fde047' },
+  { id: 'fushouge',          name: '俯首歌',     dao: '音道', desc: '清歌一曲：320px 内最多 4 只怪物倒戈 8 秒，转而攻击同类（精英减半；尊者、名人免疫）', cd: 38, color: '#f9a8d4' },
+  { id: 'wuzhiquanxinjian',  name: '五指拳心剑', dao: '剑道', desc: '五道剑气逐剑增强，追击最近的怪物（伤害 12/16/21/27/45），第五剑定身 1 秒', cd: 18, color: '#e2e8f0' },
+  { id: 'rannianfeishi',     name: '燃念飞石',   dao: '智道', desc: '念头化作 8 颗火焰巨石砸向周围怪物，每颗造成范围伤害并短暂晕眩', cd: 20, color: '#fb923c' },
+  { id: 'jianlangsandie',    name: '剑浪三叠',   dao: '剑道', desc: '朝瞄准方向推出三道剑浪，一浪更比一浪强（伤害 24/32/42，范围逐浪扩大）并击退', cd: 16, color: '#bae6fd' },
+  // 被动杀招（被动槽只能带一个，习得新的会替换旧的）
+  { id: 'longyushangbin',    name: '龙御上宾',   dao: '变化道', desc: '【被动】寿元越少越强：每损失 10% 生命，伤害 +6%（濒死时最高约 +60%）', cd: 0, color: '#f87171', passive: true },
+  { id: 'xueyuhu',           name: '血愈湖',     dao: '血道', desc: '【被动】血湖滋养己身：每 2 秒回复 2.5% 最大生命，每次击杀额外回复 2 点', cd: 0, color: '#ef4444', passive: true },
+  { id: 'cuohoumujia',       name: '挫厚木身甲', dao: '木道', desc: '【被动】越挨打越硬：每次受击叠 1 层减伤 10%（最多 3 层），4 秒没挨打清零', cd: 0, color: '#86efac', passive: true },
+  { id: 'sanxihouxian',      name: '三息后现',   dao: '宙道', desc: '【被动】预见三息之后的攻击：每 8 秒自动免疫一次伤害（任何来源）', cd: 0, color: '#c4b5fd', passive: true },
+  { id: 'mianjie',           name: '免劫杀招',   dao: '运道', desc: '【被动】替你渡劫：单次受到的伤害不会超过最大生命的 25%', cd: 0, color: '#fde68a', passive: true },
+  { id: 'yinguoshenshu',     name: '因果神树',   dao: '木道', desc: '【被动】每次击杀有 15% 概率结出善果：回血果（回复 8% 生命）或金币果（+3 金币）', cd: 0, color: '#4ade80', passive: true },
+  { id: 'guiguanyi',         name: '鬼官衣',     dao: '魂道', desc: '【被动】玄黑官袍护体，令敌人的推算落空：20% 概率完全闪避攻击', cd: 0, color: '#94a3b8', passive: true },
+  { id: 'hunbao',            name: '魂爆',       dao: '魂道', desc: '【被动】引爆死者魂魄：怪物死亡时魂魄爆裂，对 80px 内的其它怪物造成伤害（可连锁）', cd: 0, color: '#a5b4fc', passive: true },
+  { id: 'doushengfunu',      name: '斗战胜伏奴', dao: '奴道', desc: '【被动】被你击败的怪物有 12% 概率臣服：不死亡，倒戈为你作战 10 秒（尊者、名人、自爆类除外）', cd: 0, color: '#fdba74', passive: true },
   { id: 'tianwang',       name: '天网恢恢',   dao: '天道', desc: '【蛊虫专属·天机9转】白色天网覆压全场：所有怪物禁锢5秒并受重创', cd: 50, color: '#ffffff', guOnly: true },
   { id: 'nianfuli',       name: '年富力强',   dao: '宙道', desc: '【蛊虫专属·年8转】10秒全域增益：伤害×1.6、移速×1.2、射速×1.5', cd: 30, color: '#fde68a', guOnly: true },
     { id: 'jianlong',       name: '太古剑龙变', dao: '变化道', desc: '【蛊虫专属·变形7转】8秒化身上古剑龙：伤害×2、弹丸+2、体型巨化', cd: 35, color: '#4ade80', guOnly: true },
@@ -1665,6 +1682,18 @@ const D_SKILLS = [
     { id: 'anxuan',         name: '暗漩',       dao: '气道', desc: '【蛊虫专属·暗漩8转】黑白巨漩吞噬战场：漩涡内怪物持续被拉向漩心并受创', cd: 32, color: '#64748b', guOnly: true },
     { id: 'hunyin',         name: '此去经年梦·浪荡魂音', dao: '音道', desc: '【蛊虫专属·魂音9转】金红蓝三段魂音荡涤：全屏音波依次扩散，命中眩晕', cd: 38, color: '#93c5fd', guOnly: true }
 ];
+/* 召唤物（友军）属性表：召唤类杀招（年兽召来/魂兽召来/豆神兵卒）用。
+ * ghost=魂体穿墙；boomR=贴身自爆；ranged=远程（range 为射程）；healer=疗伤；fear=尊者面前胆怯 */
+const D_ALLIES = {
+  nianshou: { name: '年兽',     emoji: '🦁', r: 15, hp: 70,  life: 14, dmg: 15, atkCd: 0.7,  speed: 220, range: 30,  color: '#fbbf24', fear: true },
+  taigu:    { name: '太古年兽', emoji: '🐉', r: 22, hp: 180, life: 14, dmg: 34, atkCd: 0.85, speed: 200, range: 36,  color: '#f97316', splash: 80 },
+  hunshou:  { name: '魂兽',     emoji: '🐺', r: 12, hp: 1,   life: 9,  dmg: 50, atkCd: 0,    speed: 330, range: 26,  color: '#93c5fd', ghost: true, boomR: 75 },
+  douhuang: { name: '黄豆兵卒', emoji: '🟡', r: 10, hp: 45,  life: 15, dmg: 11, atkCd: 0.55, speed: 235, range: 24,  color: '#fde047' },
+  doulv:    { name: '绿豆兵卒', emoji: '🟢', r: 10, hp: 32,  life: 15, dmg: 15, atkCd: 1.0,  speed: 210, range: 230, color: '#4ade80', ranged: true },
+  doubai:   { name: '白豆兵卒', emoji: '⚪', r: 10, hp: 32,  life: 15, dmg: 0,  atkCd: 2.0,  speed: 235, range: 0,   color: '#f8fafc', healer: true },
+};
+/* 不会被"斗战胜伏奴"收服的怪物：尊者/名人不受奴役，自爆类臣服后逻辑会错乱 */
+const D_NO_ENSLAVE = new Set(['boss', 'miniboss', 'kamikaze', 'bomber']);
 /* 蛊虫系统：核心蛊 → 杀招，永久保留，喂养驱动 */
 const D_GU = [
   { id: 'guXueben',   name: '血本',     rank: 6, skill: 'xuepiaoliu',   basis: '明确', emoji: '🩸', gdesc: '血道六转仙蛊，撑起血漂流/血愈湖/血染征袍全套血道杀招' },
@@ -1931,7 +1960,7 @@ const Dungeon = {
       xp: 0, level: 1, xpNeed: 30,
       buffs: { maxhp: 0, dmg: 0, spd: 0, regen: 0, proj: 0, coin: 0 },
       player: { x: 0, y: 0, r: 13 },
-      monsters: [], bullets: [], eBullets: [], eBombs: [], effects: [], pickups: [], chests: [], smiths: [], shrines: [], spikes: [], soulwaves: null, darkpull: null, palms: [], soulPull: null, playerCurseT: 0, netT: 0,
+      monsters: [], bullets: [], eBullets: [], eBombs: [], effects: [], pickups: [], allies: [], sched: [], soulQueue: [], chests: [], smiths: [], shrines: [], spikes: [], soulwaves: null, darkpull: null, palms: [], soulPull: null, playerCurseT: 0, netT: 0,
       grid: null, rooms: [], startRoom: 0, bossRoom: 1, visited: new Set(), bossKilled: false,
       spring: null, portal: null, smithCool: false, guNest: null, garden: null, altars: [], miniVuln: 1, altars: [], miniVuln: 1,
       bossQuiz: 0, bossVuln: 1, bossEnrage: 1, combo: 0, comboT: 0, maxCombo: 0, armsT: 0, waterShield: 0, shield: 0, fuyunT: 0,
@@ -2205,6 +2234,7 @@ const Dungeon = {
     if(hasRelic('relicBeastHide') && !s.beastHideUsed){ s.beastHideUsed = true; s.hpMax += 40; s.hp += 40; this.msg('🛡️ 万兽皮生效：生命上限 +40'); this.relicFlash('relicBeastHide', '🛡️ 万兽皮 · 生命上限 +40'); }   // 万兽皮：一次性
     s.smithCool = false;
     s.bullets = []; s.eBullets = []; s.eBombs = []; s.effects = []; s.pickups = []; s.floats = [];
+    s.allies = []; s.sched = []; s.soulQueue = [];   // 召唤物/延时任务不跨层
     s.wall = null;
     s.net = 0;
     s.bossQuiz = 0; s.bossVuln = 1; s.bossEnrage = 1;
@@ -2274,7 +2304,7 @@ const Dungeon = {
       buffs: run.buffs || { maxhp: 0, dmg: 0, spd: 0, regen: 0, proj: 0, coin: 0 },
       skills: (run.skills || []).slice(0, 2), passive: run.passive || null, skillCd: run.skillCd || {},
       player: { x: 0, y: 0, r: 13 },
-      monsters: [], bullets: [], eBullets: [], eBombs: [], effects: [], pickups: [], chests: [], smiths: [], shrines: [], spikes: [], soulwaves: null, darkpull: null, palms: [], soulPull: null, playerCurseT: 0, netT: 0,
+      monsters: [], bullets: [], eBullets: [], eBombs: [], effects: [], pickups: [], allies: [], sched: [], soulQueue: [], chests: [], smiths: [], shrines: [], spikes: [], soulwaves: null, darkpull: null, palms: [], soulPull: null, playerCurseT: 0, netT: 0,
       grid: null, rooms: [], startRoom: 0, bossRoom: 1, visited: new Set(), bossKilled: false,
       spring: null, portal: null, smithCool: false, guNest: null, garden: null,
       bossQuiz: 0, bossVuln: 1, bossEnrage: 1, combo: 0, comboT: 0, armsT: 0, waterShield: 0, shield: 0, fuyunT: 0,
@@ -2954,7 +2984,7 @@ const Dungeon = {
     if(owned.size >= D_SKILLS.length){ this.msg('📜 所有杀招已尽数传承！'); return; }
     this.runQuiz({
       title: '📜 杀招传承碑',
-      sub: '答对即可从三个杀招中领悟一个（本局有效，Q/F释放）；答错传承碑本层封印',
+      sub: '答对即可从三个杀招中领悟一个（本局有效；主动技 Q/F 释放，被动技自动生效）；答错传承碑本层封印',
       fastOnly: false,
       onDone: correct => {
         if(correct){
@@ -2988,8 +3018,9 @@ const Dungeon = {
     delete s.skillCd[sk.id];                          // 新杀招立即可用
     return idx === 0 ? 'Q' : 'F';
   },
-  /* 传承碑三选一。有空槽 → 直接放入；Q/F 都满 → 每张卡下面让玩家选"替换 Q"还是"替换 F"
-   *（以前是固定顶掉 Q 槽，玩家没法决定） */
+  /* 传承碑三选一。有空槽 → 直接放入；Q/F 都满 → 每张卡下面让玩家自己选"替换 Q"还是"替换 F"
+   *（以前是固定顶掉 Q 槽，玩家没法决定）。带被动的进被动槽：被动槽只能带一个，已有被动时让玩家确认替换。
+   * 还没有被动时保底给一个被动选项——被动多了以后纯随机经常一个都抽不到 */
   openSkillPick(){
     const s = this.s;
     s.paused = true; s.quizOpen = true;
@@ -2997,33 +3028,38 @@ const Dungeon = {
     ov.classList.remove('hidden');
     if(s.skills.length > 2) s.skills.length = 2;
     const owned = new Set([...s.skills, s.passive].filter(Boolean));
-    const picks = shuffle(D_SKILLS.filter(sk => !owned.has(sk.id))).slice(0, 3);
+    const pool = D_SKILLS.filter(sk => !owned.has(sk.id));
+    let picks = shuffle(pool).slice(0, 3);
+    if(!s.passive && !picks.some(sk => sk.passive)){
+      const ps = pool.filter(sk => sk.passive);
+      if(ps.length) picks = [shuffle(ps)[0]].concat(picks.slice(0, 2));
+    }
     const full = s.skills.length >= 2;
-    const slotName = i => { const d = D_SKILLS.find(x => x.id === s.skills[i]); return d ? d.name : '空'; };
+    const nameOf = id => { const d = D_SKILLS.find(x => x.id === id); return d ? d.name : '空'; };
     const learn = (sk, slotIdx) => {
       const where = this.learnSkill(sk, slotIdx);
       if(!where) return;
       Sound.play('crit');
       ov.classList.add('hidden');
       s.quizOpen = false; s.paused = false;
-      this.msg('📜 杀招习得【' + sk.name + '】' + (where === 'passive' ? '（被动：死亡自动触发）' : '（' + where + ' 键释放）'));
+      this.msg('📜 杀招习得【' + sk.name + '】' + (where === 'passive' ? '（被动：自动生效）' : '（' + where + ' 键释放）'));
     };
     const actBtn = (b, slotIdx, text) => '<button class="btn primary sp-act" data-skill="' + b.id + '"' +
       (slotIdx === undefined ? '' : ' data-slot="' + slotIdx + '"') + '>' + text + '</button>';
     card.innerHTML = `
       <div class="d-quiz-title">📜 杀招传承成功！</div>
-      <div class="d-pause-text">选择一个杀招习得（本局有效；主动技 Q/F 释放，三气归来为被动）${full ? '。Q/F 都已占满——每张卡下面可以选替换掉哪一个' : ''}</div>
+      <div class="d-pause-text">选择一个杀招习得（本局有效）。主动技占 Q/F 槽、按键释放；带【被动】的进被动槽、自动生效，被动槽只能带一个${full ? '。Q/F 都已占满——每张卡下面可以选替换掉哪一个' : ''}</div>
       <div class="buff-list">${picks.map(b => `
         <div class="skill-pick">
           <b>${b.name}　<span class="dim">【${b.dao}】</span></b>
           <span class="dim">${b.desc}${b.cd ? ' · 冷却' + b.cd + '秒' : ''}</span>
           <div class="sp-acts">${
-            b.passive ? actBtn(b, undefined, '✨ 习得被动')
+            b.passive ? (s.passive ? actBtn(b, undefined, '🔄 替换被动槽的「' + nameOf(s.passive) + '」') : actBtn(b, undefined, '✨ 习得被动'))
               : !full ? actBtn(b, undefined, '✨ 习得 · 放入 ' + (s.skills.length === 0 ? 'Q' : 'F') + ' 槽')
-              : actBtn(b, 0, '🔄 替换 Q 槽的「' + slotName(0) + '」') + actBtn(b, 1, '🔄 替换 F 槽的「' + slotName(1) + '」')
+              : actBtn(b, 0, '🔄 替换 Q 槽的「' + nameOf(s.skills[0]) + '」') + actBtn(b, 1, '🔄 替换 F 槽的「' + nameOf(s.skills[1]) + '」')
           }</div>
         </div>`).join('')}</div>
-      <div class="d-pause-text" style="margin-top:8px">当前：Q【${slotName(0)}】　F【${slotName(1)}】${s.passive ? ' ＋ 被动【三气归来】' : ''}</div>`;
+      <div class="d-pause-text" style="margin-top:8px">当前：Q【${nameOf(s.skills[0])}】　F【${nameOf(s.skills[1])}】　被动【${s.passive ? nameOf(s.passive) : '空'}】</div>`;
     $$('.sp-act', card).forEach(btn => {
       btn.onclick = () => learn(D_SKILLS.find(x => x.id === btn.dataset.skill), btn.dataset.slot === undefined ? undefined : +btn.dataset.slot);
     });
@@ -3033,6 +3069,7 @@ const Dungeon = {
     if(s.aim && s.monsters.includes(s.aim)) return Math.atan2(s.aim.y - p.y, s.aim.x - p.x);
     let best = null, bd = 1e9;
     for(const m of s.monsters){
+      if((m.charmT || 0) > 0) continue;   // 倒戈中的怪物是友军，不瞄准
       const d = Math.hypot(m.x - p.x, m.y - p.y);
       if(d < bd){ bd = d; best = m; }
     }
@@ -3139,7 +3176,7 @@ const Dungeon = {
         Save.save();
         ov.classList.add('hidden'); s.quizOpen = false; s.paused = false;
         s.skillCd[gu.id] = 0;
-        this._guMult = 1 + (guRankOf(gu.id) - 6) * 0.35;
+        this._guMult = (1 + (guRankOf(gu.id) - 6) * 0.35) * this.passiveDmgMult();
         this['cast_' + gdef.skill]();
         this._guMult = 1;
         this.msg('💀 【' + gdef.name + '】燃尽最后的生命放出杀招，随后饿死了……');
@@ -3151,7 +3188,7 @@ const Dungeon = {
       return;
     }
     s.skillCd[gu.id] = (D_SKILLS.find(x => x.id === gdef.skill) || { cd: 15 }).cd;
-    this._guMult = 1 + (guRankOf(gu.id) - 6) * 0.35;
+    this._guMult = (1 + (guRankOf(gu.id) - 6) * 0.35) * this.passiveDmgMult();
     Sound.play('crit');
     this['cast_' + gdef.skill]();
     this._guMult = 1;
@@ -3168,7 +3205,322 @@ const Dungeon = {
     if((s.skillCd[id] || 0) > 0){ this.msg('【' + D_SKILLS.find(x => x.id === id).name + '】冷却中…'); return; }
     const sk = D_SKILLS.find(x => x.id === id);
     s.skillCd[id] = sk.cd;
-    this['cast_' + id]();
+    this._guMult = this.passiveDmgMult();   // 被动·龙御上宾：杀招伤害随生命降低而升高
+    try{ this['cast_' + id](); } finally { this._guMult = 1; }
+  },
+  /* ===================== 被动杀招公共部分 ===================== */
+  /* 被动·龙御上宾：伤害乘数（生命越低越高）。武器、杀招、召唤物的伤害都乘它 */
+  passiveDmgMult(){
+    const s = this.s;
+    if(!s || s.passive !== 'longyushangbin' || !s.hpMax) return 1;
+    return 1 + 0.6 * (1 - Math.max(0, s.hp) / s.hpMax);
+  },
+  /* 被动槽在技能栏上的实时状态短句 */
+  passiveStatus(){
+    const s = this.s;
+    switch(s.passive){
+      case 'sanqiguilai':    return '复活待触发';
+      case 'longyushangbin': return '伤害+' + Math.round((this.passiveDmgMult() - 1) * 100) + '%';
+      case 'xueyuhu':        return '回血中';
+      case 'cuohoumujia':    return '减伤 ' + 10 * (s.woodStacks || 0) + '%';
+      case 'sanxihouxian':   return (s.foreseeCd || 0) > 0 ? '预知 ' + Math.ceil(s.foreseeCd) + 's' : '预知就绪';
+      case 'mianjie':        return '封顶25%';
+      case 'yinguoshenshu':  return '善果15%';
+      case 'guiguanyi':      return '闪避20%';
+      case 'hunbao':         return '魂爆待发';
+      case 'doushengfunu':   return '臣服12%';
+      default: return '被动·就绪';
+    }
+  },
+  /* 对怪物结算一次友方伤害（诅咒 +50%、尊者/名人易伤、坚甲减伤）。
+   * 只扣血不结算死亡：帧内由"灼烧致死结算"统一收尾；延时回调里由调用处 killMonster */
+  hurtMonster(m, raw, opt = {}){
+    if(m.hp <= 0 || (m.invulnT || 0) > 0 || (m.charmT || 0) > 0) return 0;   // 倒戈中的怪物是友军
+    let dealt = raw * (m.curse > 0 ? 1.5 : 1);
+    if(m.type === 'boss') dealt *= (this.s.bossVuln || 1);
+    if(m.type === 'miniboss') dealt *= (this.s.miniVuln || 1);
+    if(m.affix === '坚甲') dealt *= 0.7;
+    dealt = Math.max(1, Math.round(dealt));
+    m.hp -= dealt;
+    m.flash = 0.12;
+    if(opt.stun) m.stun = Math.max(m.stun || 0, opt.stun);
+    this.s.floats.push({ x: m.x, y: m.y - m.r - 6, text: (opt.label || '-') + dealt, color: opt.color || '#fbbf24', t: 0.55, size: opt.size });
+    return dealt;
+  },
+  /* 离 (x,y) 最近的敌方怪物（倒戈中的、已死的不算） */
+  nearestFoe(x, y){
+    const s = this.s;
+    let best = null, bd = 1e9;
+    for(const m of s.monsters){
+      if(m.hp <= 0 || (m.charmT || 0) > 0) continue;
+      const d = Math.hypot(m.x - x, m.y - y);
+      if(d < bd){ bd = d; best = m; }
+    }
+    return best;
+  },
+  /* 按游戏时间延时执行（多段杀招用）。不用 setTimeout：那样暂停/答题时多段效果会偷跑 */
+  later(dt, fn){
+    const s = this.s;
+    (s.sched || (s.sched = [])).push({ t: dt, fn });
+  },
+  /* ===================== 召唤物（友军）系统 =====================
+   * 召唤类杀招（年兽召来/魂兽召来/豆神兵卒）生成的友军住在 s.allies：
+   * 自己索敌、移动、攻击；实体召唤物还会替玩家挡下敌方子弹；存活一段时间后消散。
+   * 不进存档、不跨层（过层清空） */
+  spawnAlly(kind, x, y){
+    const s = this.s, d = D_ALLIES[kind];
+    const depth = Math.pow(1.16, s.floor - 1);   // 召唤物随层数成长（与怪物伤害同步），深层不至于白给
+    const a = { kind, x, y, r: d.r, hp: Math.round(d.hp * depth), hpMax: Math.round(d.hp * depth), life: d.life,
+      dmg: Math.round(d.dmg * depth), cd: 0.35 + Math.random() * 0.3, t: Math.random() * 6, flash: 0, fear: false,
+      ox: 0, oy: 0, lx: x, ly: y, stuckT: 0, avoid: null, avoidT: 0 };
+    // 落点被墙卡住时，就近找一个能站的空位
+    if(!d.ghost && this.circleBlocked(a.x, a.y, a.r)){
+      const spot = this.freeSpotNear(x, y, a.r) || this.freeSpotNear(s.player.x, s.player.y, a.r) || { x: s.player.x, y: s.player.y };
+      a.x = spot.x; a.y = spot.y; a.lx = a.x; a.ly = a.y;
+    }
+    s.allies.push(a);
+    this.addEffect('ring', a.x, a.y, { r0: 6, r1: 44, color: d.color, dur: 0.4 });
+    this.addEffect('burst', a.x, a.y, { color: d.color, dur: 0.35, n: 8, r1: 36 });
+    return a;
+  },
+  /* 在 (x,y) 周围找一个能站下半径 r 的空位；找不到返回 null */
+  freeSpotNear(x, y, r){
+    for(let i = 0; i < 20; i++){
+      const a = Math.random() * Math.PI * 2, d = 24 + Math.random() * 44;
+      const tx = x + Math.cos(a) * d, ty = y + Math.sin(a) * d;
+      if(!this.circleBlocked(tx, ty, r)) return { x: tx, y: ty };
+    }
+    return null;
+  },
+  /* 召唤物朝目标移动（带滑墙），彼此之间互相避让；魂体穿墙 */
+  allyMove(a, tx, ty, speed, dt, stopAt){
+    const dx = tx - a.x, dy = ty - a.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    if(dist <= stopAt) return;
+    let vx = dx / dist, vy = dy / dist;
+    for(const o of this.s.allies){
+      if(o === a) continue;
+      const ox = a.x - o.x, oy = a.y - o.y, od = Math.hypot(ox, oy);
+      if(od > 0 && od < a.r + o.r + 6){ vx += ox / od * 0.8; vy += oy / od * 0.8; }
+    }
+    const vl = Math.hypot(vx, vy) || 1;
+    vx /= vl; vy /= vl;
+    if(D_ALLIES[a.kind].ghost){ a.x += vx * speed * dt; a.y += vy * speed * dt; return; }
+    const nx = a.x + vx * speed * dt;
+    if(!this.circleBlocked(nx, a.y, a.r)) a.x = nx;
+    const ny = a.y + vy * speed * dt;
+    if(!this.circleBlocked(a.x, ny, a.r)) a.y = ny;
+  },
+  /* 召唤物每帧行动：消散判定 → 疗伤型跟随 → 索敌 → 追击/出手。
+   * 伤害只扣血，死亡交给 update 里紧随其后的"灼烧致死结算" */
+  updateAllies(dt){
+    const s = this.s, p = s.player;
+    for(let i = s.allies.length - 1; i >= 0; i--){
+      const a = s.allies[i], d = D_ALLIES[a.kind];
+      a.t += dt;
+      a.life -= dt;
+      a.cd -= dt;
+      a.avoidT = Math.max(0, a.avoidT - dt);
+      a.flash = Math.max(0, a.flash - dt);
+      if(a.life <= 0 || a.hp <= 0){
+        this.addEffect('burst', a.x, a.y, { color: d.color, dur: 0.4, n: 8, r1: 30 });
+        if(a.hp <= 0) s.floats.push({ x: a.x, y: a.y - a.r - 6, text: d.name + ' 倒下', color: d.color, t: 0.8, size: 11 });
+        s.allies.splice(i, 1);
+        continue;
+      }
+      // 疗伤型（白豆兵卒）：跟在玩家身旁，周期性回血
+      if(d.healer){
+        this.allyMove(a, p.x + a.ox, p.y + a.oy, d.speed, dt, 10);
+        if(a.cd <= 0){
+          a.cd = d.atkCd;
+          if(s.hp < s.hpMax){
+            const amt = Math.max(2, Math.round(s.hpMax * 0.03));
+            s.hp = Math.min(s.hpMax, s.hp + amt);
+            s.floats.push({ x: p.x, y: p.y - 30, text: '💚 +' + amt, color: '#4ade80', t: 0.7, size: 12 });
+            this.addEffect('ring', a.x, a.y, { r0: 6, r1: 30, color: '#f8fafc', dur: 0.35 });
+            this.addEffect('ring', p.x, p.y, { r0: 14, r1: 40, color: '#4ade80', dur: 0.4 });
+          }
+        }
+        continue;
+      }
+      // 索敌：离自己最近的敌方怪物（倒戈中的不算敌人）；刚卡过墙的目标暂时回避
+      let tgt = null, bd = 1e9;
+      for(const m of s.monsters){
+        if(m.hp <= 0 || (m.charmT || 0) > 0 || m === a.avoid) continue;
+        const dm = Math.hypot(m.x - a.x, m.y - a.y);
+        if(dm < bd){ bd = dm; tgt = m; }
+      }
+      a.fear = false;
+      if(!tgt){
+        // 没有敌人：跟在玩家身边待命
+        if(Math.hypot(p.x - a.x, p.y - a.y) > 64) this.allyMove(a, p.x, p.y, d.speed, dt, 56);
+        a.lx = a.x; a.ly = a.y;
+        continue;
+      }
+      // 年兽并非绝对忠诚：尊者当前会胆怯（伤害减半）
+      a.fear = !!d.fear && tgt.type === 'boss';
+      if(bd > d.range + tgt.r){
+        this.allyMove(a, tgt.x, tgt.y, d.speed, dt, 0);
+        // 卡墙检测：想走却没动 → 这条路不通，暂时换个目标
+        a.stuckT = Math.hypot(a.x - a.lx, a.y - a.ly) < 1 ? a.stuckT + dt : 0;
+        if(a.stuckT > 0.6){ a.avoid = tgt; a.avoidT = 3; a.stuckT = 0; }
+      } else if(a.cd <= 0 && tgt.invulnT <= 0){
+        a.cd = d.atkCd;
+        this.allyAttack(a, tgt);
+      }
+      a.lx = a.x; a.ly = a.y;
+    }
+  },
+  /* 友军出手：魂兽贴身自爆（范围）；绿豆兵卒远程射箭；其余近战撕咬（太古年兽带溅射） */
+  allyAttack(a, tgt){
+    const s = this.s, d = D_ALLIES[a.kind];
+    const mult = (a.fear ? 0.5 : 1) * (1 + 0.15 * (s.buffs.dmg || 0)) * this.passiveDmgMult();
+    if(d.boomR){
+      s.allies.splice(s.allies.indexOf(a), 1);
+      a.hp = 0;
+      this.addEffect('ring', a.x, a.y, { r0: 10, r1: d.boomR, color: d.color, dur: 0.35 });
+      this.addEffect('burst', a.x, a.y, { color: d.color, dur: 0.4, n: 12, r1: d.boomR });
+      Sound.play('click');
+      for(const m of s.monsters){
+        if(Math.hypot(m.x - a.x, m.y - a.y) < d.boomR + m.r) this.hurtMonster(m, a.dmg * mult, { color: d.color, label: '💥-' });
+      }
+      return;
+    }
+    if(d.ranged){
+      this.addEffect('tracer', a.x, a.y, { tx: tgt.x, ty: tgt.y, color: d.color, dur: 0.14 });
+      this.hurtMonster(tgt, a.dmg * mult, { color: d.color, label: '➶-' });
+      return;
+    }
+    this.addEffect('spark', tgt.x, tgt.y, { color: d.color, dur: 0.22, n: 6, r1: 18 });
+    this.hurtMonster(tgt, a.dmg * mult, { color: d.color });
+    if(d.splash){
+      for(const m of s.monsters){
+        if(m !== tgt && Math.hypot(m.x - tgt.x, m.y - tgt.y) < d.splash + m.r) this.hurtMonster(m, a.dmg * 0.5 * mult, { color: d.color });
+      }
+    }
+  },
+  /* ===================== 新增主动杀招 ===================== */
+  cast_nianshouzhaolai(){
+    const s = this.s, p = s.player;
+    const gus = Save.data.dungeon.gus.map(g => g.id);
+    const army = gus.includes('guSinian');                                 // 以似水流年蛊为核心：年兽大军
+    const n = army ? 4 : (gus.includes('guNian') ? 3 : 2);                 // 以年蛊为核心：多召一头
+    for(let i = 0; i < n; i++){
+      const a = Math.random() * Math.PI * 2, d = 34 + Math.random() * 28;
+      this.spawnAlly('nianshou', p.x + Math.cos(a) * d, p.y + Math.sin(a) * d);
+    }
+    if(army) this.spawnAlly('taigu', p.x, p.y);
+    this.addEffect('ring', p.x, p.y, { r0: 20, r1: 150, color: '#fbbf24', dur: 0.6 });
+    s.shakeT = Math.max(s.shakeT || 0, 0.25);
+    Sound.play('dragon');
+    this.msg(army ? '🦁 年兽召来！以似水流年蛊为核——年兽大军（含太古年兽）踏空而来！'
+      : '🦁 年兽召来！' + n + ' 头年兽助你撕咬敌人（尊者面前会胆怯）');
+  },
+  cast_hunshouzhaolai(){
+    const s = this.s, p = s.player;
+    for(let i = 0; i < 3; i++){
+      const a = i / 3 * Math.PI * 2 + 0.5;
+      this.spawnAlly('hunshou', p.x + Math.cos(a) * 34, p.y + Math.sin(a) * 34);
+    }
+    this.addEffect('ring', p.x, p.y, { r0: 14, r1: 110, color: '#93c5fd', dur: 0.5 });
+    Sound.play('win');
+    this.msg('🐺 魂兽召来！三只魂兽死战不退——贴身即自爆！');
+  },
+  cast_doushenbingzu(){
+    const s = this.s, p = s.player;
+    [['douhuang', 30, 24], ['douhuang', -30, 24], ['doulv', 38, -16], ['doubai', -38, -16]].forEach(([k, ox, oy]) => {
+      const al = this.spawnAlly(k, p.x + ox, p.y + oy);
+      al.ox = ox; al.oy = oy;    // 待命时各自的站位
+    });
+    this.addEffect('ring', p.x, p.y, { r0: 16, r1: 120, color: '#fde047', dur: 0.5 });
+    this.addEffect('burst', p.x, p.y, { color: '#fde047', dur: 0.4, n: 12, r1: 70 });
+    Sound.play('crit');
+    this.msg('🟡 豆神兵卒！撒豆成兵——黄豆近战、绿豆射箭、白豆疗伤！');
+  },
+  cast_fushouge(){
+    const s = this.s, p = s.player;
+    const cands = s.monsters.filter(m => m.hp > 0 && (m.charmT || 0) <= 0 && m.type !== 'boss' && m.type !== 'miniboss' && Math.hypot(m.x - p.x, m.y - p.y) < 320)
+      .sort((a, b) => Math.hypot(a.x - p.x, a.y - p.y) - Math.hypot(b.x - p.x, b.y - p.y)).slice(0, 4);
+    for(const m of cands){
+      m.charmT = m.elite ? 4 : 8;
+      m.charmCd = 0.4;
+      m.aggro = true;
+      this.addEffect('ring', m.x, m.y, { r0: 6, r1: 50, color: '#f9a8d4', dur: 0.5 });
+      this.addEffect('petals', m.x, m.y, { n: 8, dur: 0.7 });
+    }
+    this.addEffect('ring', p.x, p.y, { r0: 20, r1: 330, color: '#f9a8d4', dur: 0.7 });
+    Sound.play('win');
+    this.msg(cands.length ? '🎵 俯首歌！' + cands.length + ' 只怪物倒戈，转而为你作战！' : '🎵 俯首歌……歌声荡开，身边没有能被魅惑的怪物');
+  },
+  cast_wuzhiquanxinjian(){
+    const s = this.s, p = s.player;
+    const steps = [12, 16, 21, 27, 45];
+    const dmgs = steps.map(v => Math.round(v * (1 + 0.15 * (s.buffs.dmg || 0)) * (this._guMult || 1)));
+    Sound.play('crit');
+    this.msg('🗡️ 五指拳心剑！五剑连出，一剑更比一剑强——第五剑定身！');
+    steps.forEach((v, i) => {
+      this.later(0.06 + i * 0.16, () => {
+        const t = this.nearestFoe(p.x, p.y);
+        if(!t) return;
+        const ang = Math.atan2(t.y - p.y, t.x - p.x);
+        s.effects.push({ type: 'stab', x: p.x, y: p.y, ang, t: 0, dur: 0.28, len: 1400, color: i === 4 ? '#fde68a' : '#e2e8f0', w: 3 + i * 1.6 });
+        this.hurtMonster(t, dmgs[i], { stun: i === 4 ? 1 : 0, color: i === 4 ? '#fde68a' : '#fff', label: i === 4 ? '终剑 -' : '-', size: 11 + i });
+        if(t.hp <= 0) this.killMonster(s.monsters.indexOf(t));
+      });
+    });
+  },
+  cast_rannianfeishi(){
+    const s = this.s, p = s.player;
+    const near = s.monsters.filter(m => m.hp > 0 && (m.charmT || 0) <= 0 && Math.hypot(m.x - p.x, m.y - p.y) < 460);
+    const dmg = Math.round(34 * (1 + 0.15 * (s.buffs.dmg || 0)) * (this._guMult || 1));
+    s.shakeT = Math.max(s.shakeT || 0, 0.3);
+    Sound.play('crit');
+    this.msg('🪨 燃念飞石！念头化作八颗火焰巨石砸落！');
+    for(let i = 0; i < 8; i++){
+      let tx, ty;
+      if(near.length){ const m = near[rnd(0, near.length - 1)]; tx = m.x + rnd(-26, 26); ty = m.y + rnd(-26, 26); }
+      else { const a = Math.random() * Math.PI * 2, d = 70 + Math.random() * 150; tx = p.x + Math.cos(a) * d; ty = p.y + Math.sin(a) * d; }
+      this.later(i * 0.11, () => { s.effects.push({ type: 'meteor', x: tx, y: ty, t: 0, dur: 0.5, color: '#fb923c' }); });
+      this.later(i * 0.11 + 0.5, () => {
+        this.addEffect('ring', tx, ty, { r0: 10, r1: 78, color: '#fb923c', dur: 0.35 });
+        this.addEffect('burst', tx, ty, { color: '#f97316', dur: 0.4, n: 12, r1: 70 });
+        if(i % 2 === 0) Sound.play('click');
+        for(let i2 = s.monsters.length - 1; i2 >= 0; i2--){
+          const m = s.monsters[i2];
+          if(Math.hypot(m.x - tx, m.y - ty) >= 78 + m.r) continue;
+          this.hurtMonster(m, dmg, { stun: 0.3, color: '#fb923c' });
+          if(m.hp <= 0) this.killMonster(i2);
+        }
+      });
+    }
+  },
+  cast_jianlangsandie(){
+    const s = this.s, p = s.player;
+    const ang = this.aimAngle();
+    const waves = [[24, 130], [32, 185], [42, 240]];
+    Sound.play('crit');
+    this.msg('🗡️ 剑浪三叠！三道剑浪层层推出，一浪更比一浪强！');
+    waves.forEach(([v, r], i) => {
+      const dmg = Math.round(v * (1 + 0.15 * (s.buffs.dmg || 0)) * (this._guMult || 1));
+      this.later(i * 0.2, () => {
+        s.effects.push({ type: 'wave', x: p.x, y: p.y, ang, t: 0, dur: 0.32, r1: r, color: i === 2 ? '#e0f2fe' : '#bae6fd', w: 7 + i * 3 });
+        for(const m of s.monsters){
+          if((m.charmT || 0) > 0 || m.hp <= 0) continue;
+          const dx = m.x - p.x, dy = m.y - p.y, dist = Math.hypot(dx, dy) || 1;
+          if(dist > r + m.r) continue;
+          let diff = Math.atan2(dy, dx) - ang;
+          while(diff > Math.PI) diff -= Math.PI * 2;
+          while(diff < -Math.PI) diff += Math.PI * 2;
+          if(Math.abs(diff) > 0.95) continue;       // 扇形 ±55°
+          if(m.type !== 'boss' && m.type !== 'miniboss'){
+            const kx = m.x + dx / dist * 36, ky = m.y + dy / dist * 36;
+            if(this.walkable(kx, ky)){ m.x = kx; m.y = ky; }
+          }
+          this.hurtMonster(m, dmg, { color: '#bae6fd' });
+        }
+        Sound.play('click');
+      });
+    });
   },
   cast_wanliFeijian(){
     const s = this.s, p = s.player;
@@ -3176,6 +3528,7 @@ const Dungeon = {
     const dmg = Math.round(60 * (1 + 0.15 * (s.buffs.dmg || 0)) * (this._guMult || 1));
     for(let i = s.monsters.length - 1; i >= 0; i--){
       const m = s.monsters[i];
+      if((m.charmT || 0) > 0) continue;
       const vx = m.x - p.x, vy = m.y - p.y;
       const proj = vx * Math.cos(ang) + vy * Math.sin(ang);
       if(proj > 0 && Math.abs(vx * Math.sin(ang) - vy * Math.cos(ang)) < m.r + 16){
@@ -3192,7 +3545,7 @@ const Dungeon = {
       setTimeout(() => {
         if(!this.s || this.s.over) return;
         const mi = s.monsters.indexOf(mt);
-        if(mi < 0) return;
+        if(mi < 0 || (mt.charmT || 0) > 0) return;
         mt.hp -= rainDmg; mt.flash = 0.12;
         s.effects.push({ type: 'swordfall', x: mt.x, y: mt.y, t: 0, dur: 0.3, color: '#e2e8f0' });
         s.floats.push({ x: mt.x, y: mt.y, text: '-' + rainDmg, color: '#fff', t: 0.55 });
@@ -3208,6 +3561,7 @@ const Dungeon = {
     const dmg = Math.round(35 * (1 + 0.15 * (s.buffs.dmg || 0)) * (this._guMult || 1));
     for(let i = s.monsters.length - 1; i >= 0; i--){
       const m = s.monsters[i];
+      if((m.charmT || 0) > 0) continue;
       const d = Math.hypot(m.x - p.x, m.y - p.y) || 1;
       if(d < 210){
         const dealt = Math.round(dmg * (m.curse > 0 ? 1.5 : 1));
@@ -3233,6 +3587,7 @@ const Dungeon = {
     const cx = p.x + Math.cos(ang) * 140, cy = p.y + Math.sin(ang) * 140;
     for(let i = s.monsters.length - 1; i >= 0; i--){
       const m = s.monsters[i];
+      if((m.charmT || 0) > 0) continue;
       if(Math.hypot(m.x - cx, m.y - cy) < 180 + m.r){
         m.hp -= dmg; m.flash = 0.15; m.stun = 1.2;
         s.floats.push({ x: m.x, y: m.y, text: '-' + dmg, color: '#93c5fd', t: 0.7 });
@@ -3250,6 +3605,7 @@ const Dungeon = {
     const cleared = s.eBullets.length;
     s.eBullets = [];
     for(const m of s.monsters){
+      if((m.charmT || 0) > 0) continue;
       const d = Math.hypot(m.x - p.x, m.y - p.y) || 1;
       if(d < 240){
         const kx = m.x + (m.x - p.x) / d * 60, ky = m.y + (m.y - p.y) / d * 60;
@@ -3291,6 +3647,7 @@ const Dungeon = {
     const s = this.s, p = s.player;
     let n = 0;
     for(const m of s.monsters){
+      if((m.charmT || 0) > 0) continue;
       if(Math.hypot(m.x - p.x, m.y - p.y) < 360){ m.frozen = 4; n++; }
     }
     // 五色光幕：东蓝、西赤、南紫黑、北碧、中白金
@@ -3326,6 +3683,7 @@ const Dungeon = {
     const dmg = Math.round(30 * (this._guMult || 1) * (1 + 0.15 * (s.buffs.dmg || 0)));
     for(let i = s.monsters.length - 1; i >= 0; i--){
       const m = s.monsters[i];
+      if((m.charmT || 0) > 0) continue;
       const dealt = Math.round(dmg * (m.curse > 0 ? 1.5 : 1));
       m.hp -= dealt; m.flash = 0.15; m.frozen = 5;
       s.floats.push({ x: m.x, y: m.y, text: '-' + dealt, color: '#fff', t: 0.8 });
@@ -3356,7 +3714,10 @@ const Dungeon = {
   },
   cast_liunian(){
     const s = this.s;
-    for(const m of s.monsters){ m.curse = 10; }
+    for(const m of s.monsters){
+      if((m.charmT || 0) > 0) continue;
+      m.curse = 10;
+    }
     s.effects.push({ type: 'cursewave', x: s.player.x, y: s.player.y, t: 0, dur: 0.8, color: '#e5e7eb' });
     Sound.play('win');
     this.msg('⏳ 似水流年——全场怪物流年不利！');
@@ -3368,6 +3729,7 @@ const Dungeon = {
     // 蛇形路径结算：沿瞄准方向 0→500px，蛇身横向 sin 摆动包络 ±130px
     for(let i = s.monsters.length - 1; i >= 0; i--){
       const m = s.monsters[i];
+      if((m.charmT || 0) > 0) continue;
       const dx = m.x - s.player.x, dy = m.y - s.player.y;
       const fwd = dx * Math.cos(ang) + dy * Math.sin(ang);
       const side = -dx * Math.sin(ang) + dy * Math.cos(ang);
@@ -3412,6 +3774,7 @@ const Dungeon = {
     // 路径剑气：点到瞬移线段距离 < 怪半径+40
     for(let i = s.monsters.length - 1; i >= 0; i--){
       const m = s.monsters[i];
+      if((m.charmT || 0) > 0) continue;
       const t = Math.max(0, Math.min(dist, (m.x - p.x) * Math.cos(ang) + (m.y - p.y) * Math.sin(ang)));
       const cx = p.x + Math.cos(ang) * t, cy = p.y + Math.sin(ang) * t;
       if(Math.hypot(m.x - cx, m.y - cy) < m.r + 40){
@@ -3436,6 +3799,7 @@ const Dungeon = {
     s.eBullets.forEach(b => {
       let best = null, bd = 1e9;
       for(const m of s.monsters){
+        if((m.charmT || 0) > 0) continue;
         const d = Math.hypot(m.x - b.x, m.y - b.y);
         if(d < bd){ bd = d; best = m; }
       }
@@ -3466,6 +3830,7 @@ const Dungeon = {
     // 黑白飞刃一闪：全屏所有怪物受巨额伤害
     for(let i = s.monsters.length - 1; i >= 0; i--){
       const m = s.monsters[i];
+      if((m.charmT || 0) > 0) continue;
       let dealt = dmg * (m.curse > 0 ? 1.5 : 1);
       if(m.type === 'boss') dealt *= (s.bossVuln || 1);
       m.hp -= Math.round(dealt);
@@ -3487,6 +3852,7 @@ const Dungeon = {
     const dmg = Math.round(55 * (1 + 0.15 * (s.buffs.dmg || 0)) * (this._guMult || 1));
     for(let i = s.monsters.length - 1; i >= 0; i--){
       const m = s.monsters[i];
+      if((m.charmT || 0) > 0) continue;
       let dealt = dmg * (m.curse > 0 ? 1.5 : 1);
       if(m.type === 'boss') dealt *= (s.bossVuln || 1);
       m.hp -= Math.round(dealt);
@@ -3507,6 +3873,7 @@ const Dungeon = {
     s.effects.push({ type: 'halberd', x: p.x, y: p.y, t: 0, dur: 0.8, r: 200, color: '#94a3b8' });
     for(let i = s.monsters.length - 1; i >= 0; i--){
       const m = s.monsters[i];
+      if((m.charmT || 0) > 0) continue;
       const d = Math.hypot(m.x - p.x, m.y - p.y);
       if(d < 200 + m.r){
         let dealt = dmg * (m.curse > 0 ? 1.5 : 1);
@@ -3810,6 +4177,17 @@ const Dungeon = {
     s.waterShield = Math.max(0, (s.waterShield || 0) - dt);
     if((s.waterShield || 0) <= 0) s.shield = 0;
     s.fuyunT = Math.max(0, (s.fuyunT || 0) - dt);
+    s.foreseeCd = Math.max(0, (s.foreseeCd || 0) - dt);   // 被动·三息后现：预知冷却
+    // 被动·挫厚木身甲：4 秒没挨打，减伤层数清零
+    if((s.woodT || 0) > 0){ s.woodT -= dt; if(s.woodT <= 0) s.woodStacks = 0; }
+    // 延时任务（多段杀招）：按游戏时间走，暂停/答题时一并停住
+    if(s.sched && s.sched.length){
+      for(let i = s.sched.length - 1; i >= 0; i--){
+        const q = s.sched[i];
+        q.t -= dt;
+        if(q.t <= 0){ s.sched.splice(i, 1); q.fn(); }
+      }
+    }
     s.comboT = Math.max(0, (s.comboT || 0) - dt);
     if((s.comboT || 0) <= 0 && (s.combo || 0) > 0) s.combo = 0;
     s.net = Math.max(0, (s.net || 0) - dt);
@@ -3826,6 +4204,16 @@ const Dungeon = {
       if(s.regenT >= 2){
         s.regenT -= 2;
         if(s.hp < s.hpMax) s.hp = Math.min(s.hpMax, s.hp + 2 * s.buffs.regen);
+      }
+    }
+    // 被动·血愈湖：每 2 秒回复 2.5% 最大生命
+    if(s.passive === 'xueyuhu' && s.hp < s.hpMax){
+      s.bloodT = (s.bloodT || 0) + dt;
+      if(s.bloodT >= 2){
+        s.bloodT -= 2;
+        const amt = Math.max(1, Math.round(s.hpMax * 0.025));
+        s.hp = Math.min(s.hpMax, s.hp + amt);
+        s.floats.push({ x: p.x, y: p.y - 30, text: '🩸 +' + amt, color: '#f87171', t: 0.7, size: 12 });
       }
     }
     // 房间探索标记（小地图迷雾）
@@ -3869,7 +4257,7 @@ const Dungeon = {
       // 武器附加状态：灼烧（烈焰法杖）/ 冰缓（寒冰权杖）
       m.burnT = Math.max(0, (m.burnT || 0) - dt);
       m.iceT = Math.max(0, (m.iceT || 0) - dt);
-      if(m.burnT > 0){
+      if(m.burnT > 0 && (m.charmT || 0) <= 0){
         m.burnTick = (m.burnTick || 0) - dt;
         if(m.burnTick <= 0){
           m.burnTick = 0.5;
@@ -3885,6 +4273,27 @@ const Dungeon = {
       m.invulnT = Math.max(0, (m.invulnT || 0) - dt);
       const mspd = m.speed * ((m.curse || 0) > 0 ? 0.7 : 1) * ((m.iceT || 0) > 0 ? 0.6 : 1);   // 流年不利：减速30%；寒冰：减速40%
       if(m.stun > 0 || m.frozen > 0) continue;   // 眩晕/禁锢：无法行动
+      // 俯首歌/斗战胜伏奴：倒戈中的怪物不再攻击玩家，转而撕咬同类
+      if((m.charmT || 0) > 0){
+        m.charmT -= dt;
+        m.charmCd = (m.charmCd || 0) - dt;
+        let tm = null, td = 1e9;
+        // 只追 480px 内的敌人：太远的（多半隔着一堵墙）不去，原地待命
+        for(const m2 of s.monsters){
+          if(m2 === m || m2.hp <= 0 || (m2.charmT || 0) > 0) continue;
+          const d2 = Math.hypot(m2.x - m.x, m2.y - m.y);
+          if(d2 < td && d2 < 480){ td = d2; tm = m2; }
+        }
+        if(tm){
+          if(td > m.r + tm.r + 6) slide((tm.x - m.x) / td, (tm.y - m.y) / td, mspd);
+          else if(m.charmCd <= 0 && tm.invulnT <= 0){
+            m.charmCd = 0.8;
+            const hit = Math.max(1, Math.round(base.dmg * Math.pow(1.16, s.floor - 1) * (1 + 0.15 * (s.buffs.dmg || 0)) * this.passiveDmgMult()));
+            this.hurtMonster(tm, hit, { color: '#f9a8d4', label: '倒戈-', size: 11 });
+          }
+        }
+        continue;   // 跳过它原本的 AI 和对玩家的撞击伤害
+      }
       if(m.aggro){
         if(m.type === 'kamikaze'){
           // 自爆蜂：高速冲脸，接近后引信闪烁 0.8 秒 → 大范围自爆
@@ -4101,7 +4510,7 @@ const Dungeon = {
       for(let i = s.monsters.length - 1; i >= 0; i--){
         const m = s.monsters[i];
         const d = Math.hypot(m.x - p.x, m.y - p.y) || 1;
-        if(d < m.r + p.r + 4){
+        if(d < m.r + p.r + 4 && (m.charmT || 0) <= 0){
           const dealt = Math.round(25 * (1 + 0.15 * (s.buffs.dmg || 0)) * (m.curse > 0 ? 1.5 : 1));
           m.hp -= dealt; m.flash = 0.12;
           const kx = m.x + (m.x - p.x) / d * 130, ky = m.y + (m.y - p.y) / d * 130;
@@ -4127,7 +4536,7 @@ const Dungeon = {
         let hitN = 0;
         for(let mi = s.monsters.length - 1; mi >= 0; mi--){
           const tm = s.monsters[mi];
-          if(Math.hypot(tm.x - p.x, tm.y - p.y) < 120){
+          if(Math.hypot(tm.x - p.x, tm.y - p.y) < 120 && (tm.charmT || 0) <= 0){
             tm.hp -= 40; tm.flash = 0.12;
             s.floats.push({ x: tm.x, y: tm.y - tm.r - 6, text: '⚡-40', color: '#93c5fd', t: 0.5 });
             hitN++;
@@ -4136,6 +4545,22 @@ const Dungeon = {
         }
         if(hitN > 0){ this.addEffect('ring', p.x, p.y, { r0: 20, r1: 120, color: '#93c5fd', dur: 0.4 }); Sound.play('pair'); this.relicFlash('relicThunderArmor', '⚡ 雷甲蛊 · 落雷命中 ' + hitN + ' 只', -1); }
       }
+    }
+    // 召唤物（友军）行动。它们的伤害只扣血，死亡交给下面的"灼烧致死结算"统一收尾
+    this.updateAllies(dt);
+    // 被动·魂爆：刚死掉的怪物魂魄爆裂，波及周围的敌方怪物（被波及致死的下一帧再爆，形成连锁）
+    if(s.soulQueue.length){
+      const pts = s.soulQueue;
+      s.soulQueue = [];
+      const boomDmg = 22 * Math.pow(1.16, s.floor - 1);
+      for(const q of pts){
+        this.addEffect('ring', q.x, q.y, { r0: 10, r1: 80, color: '#a5b4fc', dur: 0.35 });
+        this.addEffect('burst', q.x, q.y, { color: '#a5b4fc', dur: 0.4, n: 10, r1: 60 });
+        for(const m of s.monsters){
+          if(Math.hypot(m.x - q.x, m.y - q.y) < 80 + m.r) this.hurtMonster(m, boomDmg, { color: '#a5b4fc', label: '💥-' });
+        }
+      }
+      if(pts.length) Sound.play('click');
     }
     // 灼烧致死结算（烈焰法杖 DOT）：烧死的怪正常结算掉落
     for(let bi = s.monsters.length - 1; bi >= 0; bi--){
@@ -4247,6 +4672,7 @@ const Dungeon = {
     s.fireCd -= dt;
     let best = null, bd = 1e9;
     for(const m of s.monsters){
+      if((m.charmT || 0) > 0) continue;   // 倒戈中的怪物是友军，不瞄准
       const d = Math.hypot(m.x - p.x, m.y - p.y);
       if(d < bd){ bd = d; best = m; }
     }
@@ -4257,7 +4683,7 @@ const Dungeon = {
     s.fireCd = 1 / (w.rate * (nianOn ? 1.5 : 1) * (armsOn ? 1.8 : 1) * ((s.rageT || 0) > 0 ? 1.5 : 1));   // 血怒蛊：攻速+50%
     const ang = Math.atan2(best.y - p.y, best.x - p.x);
     const n = w.spread + Math.min(2, s.buffs.proj || 0) + (dragonOn ? 2 : 0) + (armsOn ? 2 : 0) + (hasRelic('relicSwordPill') ? 1 : 0);
-    const dmg = Math.round(w.dmg * (1 + 0.15 * (s.buffs.dmg || 0)) * (nianOn ? 1.6 : 1) * (dragonOn ? 2 : 1) * (armsOn ? 1.3 : 1) * (1 + 0.05 * (Save.data.dungeon.upgrades.gdam || 0)) * (1 + 0.01 * (s.starBonus || 0)));
+    const dmg = Math.round(w.dmg * (1 + 0.15 * (s.buffs.dmg || 0)) * (nianOn ? 1.6 : 1) * (dragonOn ? 2 : 1) * (armsOn ? 1.3 : 1) * (1 + 0.05 * (Save.data.dungeon.upgrades.gdam || 0)) * (1 + 0.01 * (s.starBonus || 0)) * this.passiveDmgMult());
     const spd = w.speed || 380, spreadAng = w.spreadAng || 0.14;
     for(let i = 0; i < n; i++){
       const off = (i - (n - 1) / 2) * spreadAng;
@@ -4303,6 +4729,7 @@ const Dungeon = {
         const m = s.monsters[i];
         if(b.hitList && b.hitList.includes(m)) continue;   // 穿透防重复伤害
         if(m.invulnT > 0) continue;                        // 护盾词缀：无敌期弹丸穿过
+          if((m.charmT || 0) > 0) continue;                  // 倒戈中的怪物是友军：弹丸穿过
         if(Math.hypot(m.x - b.x, m.y - b.y) < m.r + b.r){
           // 连杀 Combo：3秒内连续击杀累积伤害加成
           const comboBonus = s.combo >= 15 ? 0.3 : (s.combo >= 10 ? 0.2 : (s.combo >= 5 ? 0.1 : 0));
@@ -4321,7 +4748,7 @@ const Dungeon = {
           if(wCur.fx === 'flame'){ m.burnT = wCur.burnT; m.burnDps = wCur.burn; }
           if(wCur.fx === 'ice'){ m.iceT = wCur.slowT; }
           if(wCur.fx === 'chain' && s.monsters.length > 1){
-            const boltTargets = s.monsters.filter(m2 => m2 !== m && m2.invulnT <= 0)
+            const boltTargets = s.monsters.filter(m2 => m2 !== m && m2.invulnT <= 0 && (m2.charmT || 0) <= 0)
               .sort((a2, b2) => Math.hypot(a2.x - b.x, a2.y - b.y) - Math.hypot(b2.x - b.x, b2.y - b.y))
               .slice(0, wCur.chainN || 3)
               .filter(m2 => Math.hypot(m2.x - b.x, m2.y - b.y) < 260);
@@ -4421,6 +4848,16 @@ const Dungeon = {
         Sound.play('pair');
         return false;
       }
+      // 召唤物挡弹：实体召唤物替玩家吃下敌方子弹
+      if(s.allies.length){
+        const ab = s.allies.find(a => !D_ALLIES[a.kind].ghost && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r);
+        if(ab){
+          ab.hp -= b.dmg;
+          ab.flash = 0.15;
+          this.addEffect('spark', b.x, b.y, { color: D_ALLIES[ab.kind].color, dur: 0.2, n: 5, r1: 14 });
+          return false;
+        }
+      }
       if(Math.hypot(p.x - b.x, p.y - b.y) < p.r + b.r){
         if(s.invuln <= 0) this.playerHit(Math.round(b.dmg));
         return false;
@@ -4518,6 +4955,7 @@ const Dungeon = {
         wv.r += 280 * dt;
         for(const m of s.monsters){
           if(wv.hitList.includes(m)) continue;
+          if((m.charmT || 0) > 0) continue;
           const d = Math.hypot(m.x - s.player.x, m.y - s.player.y);
           if(d >= prevR - m.r && d <= wv.r + m.r){
             let dealt = wv.dmg * (m.curse > 0 ? 1.5 : 1);
@@ -4596,6 +5034,34 @@ const Dungeon = {
     const s = this.s;
     const m = s.monsters[i];
     const base = D_MONSTERS[m.type];
+    // 被动·斗战胜伏奴：被正面击败的怪物有概率臣服——不死亡，倒戈为你作战
+    if(s.passive === 'doushengfunu' && !(m.charmT > 0) && !D_NO_ENSLAVE.has(m.type) && Math.random() < 0.12){
+      m.charmT = 10;
+      m.charmCd = 0.5;
+      m.aggro = true;
+      m.hp = Math.max(1, Math.round(m.hpMax * 0.45));
+      this.addEffect('ring', m.x, m.y, { r0: 8, r1: 70, color: '#fdba74', dur: 0.5 });
+      this.addEffect('petals', m.x, m.y, { n: 8, dur: 0.7 });
+      s.floats.push({ x: m.x, y: m.y - m.r - 10, text: '👺 臣服！', color: '#fdba74', t: 1, size: 14 });
+      Sound.play('pair');
+      return;
+    }
+    // 被动杀招·击杀触发：血愈湖回血 / 因果神树结善果 / 魂爆记下爆点（下一帧结算，可连锁）
+    if(s.passive === 'xueyuhu'){
+      s.hp = Math.min(s.hpMax, s.hp + 2);
+    } else if(s.passive === 'yinguoshenshu' && Math.random() < 0.15){
+      if(Math.random() < 0.5){
+        const amt = Math.max(4, Math.round(s.hpMax * 0.08));
+        s.hp = Math.min(s.hpMax, s.hp + amt);
+        s.floats.push({ x: m.x, y: m.y - m.r - 12, text: '🍎 回血果 +' + amt, color: '#4ade80', t: 1, size: 13 });
+      } else {
+        s.coinsEarned += 3;
+        s.floats.push({ x: m.x, y: m.y - m.r - 12, text: '🪙 金币果 +3', color: '#fbbf24', t: 1, size: 13 });
+      }
+      this.addEffect('petals', m.x, m.y, { n: 10, dur: 0.8 });
+    } else if(s.passive === 'hunbao'){
+      s.soulQueue.push({ x: m.x, y: m.y });
+    }
     s.kills++;
     // 连杀 Combo：3秒内连续击杀
     s.combo = (s.combo || 0) + 1;
@@ -4753,6 +5219,22 @@ const Dungeon = {
     if(s.invuln > 0 || (s.inviolable || 0) > 0 || s.over) return;
     // 乱意散梦/命运歌诅咒：诅咒期间受伤 +50%
     if((s.playerCurseT || 0) > 0) dmg = Math.round(dmg * 1.5);
+    // 被动·三息后现：预知已然，免疫这一次攻击（之后进入 8 秒冷却）
+    if(s.passive === 'sanxihouxian' && (s.foreseeCd || 0) <= 0){
+      s.foreseeCd = 8;
+      s.invuln = 0.6;
+      this.addEffect('ring', s.player.x, s.player.y, { r0: 10, r1: 70, color: '#c4b5fd', dur: 0.4 });
+      s.floats.push({ x: s.player.x, y: s.player.y - 32, text: '👁️ 三息后现·预知规避', color: '#c4b5fd', t: 1, size: 13 });
+      Sound.play('click');
+      return;
+    }
+    // 被动·鬼官衣：20% 概率完全闪避
+    if(s.passive === 'guiguanyi' && Math.random() < 0.2){
+      s.invuln = 0.5;
+      s.floats.push({ x: s.player.x, y: s.player.y - 32, text: '👻 鬼官衣·闪避', color: '#94a3b8', t: 0.9, size: 13 });
+      Sound.play('click');
+      return;
+    }
     // 水幕天华护盾：先扣吸收值
     if((s.shield || 0) > 0){
       const abs = Math.min(s.shield, dmg);
@@ -4761,6 +5243,13 @@ const Dungeon = {
       s.floats.push({ x: s.player.x, y: s.player.y - 22, text: '水幕 -' + abs, color: '#38bdf8', t: 0.6 });
       if(dmg <= 0){ Sound.play('pair'); return; }
     }
+    // 被动·挫厚木身甲：挨打叠减伤；被动·免劫杀招：单次伤害封顶
+    if(s.passive === 'cuohoumujia'){
+      dmg = Math.max(1, Math.round(dmg * (1 - 0.1 * (s.woodStacks || 0))));
+      s.woodStacks = Math.min(3, (s.woodStacks || 0) + 1);
+      s.woodT = 4;
+    }
+    if(s.passive === 'mianjie') dmg = Math.min(dmg, Math.max(1, Math.round(s.hpMax * 0.25)));
     s.hp -= dmg;
     s.invuln = 0.8;
     s.shakeT = 0.25;
@@ -5846,6 +6335,55 @@ const Dungeon = {
         ctx.fillStyle = 'rgba(255,255,255,.35)';
         ctx.beginPath(); ctx.ellipse(-20, -14, 34, 26, 0, 0, Math.PI * 2); ctx.fill();
         ctx.restore();
+      } else if(e.type === 'stab'){
+        // 五指拳心剑：指剑刺出的笔直剑光（逐剑变粗，终剑金色）
+        const ex = sx(e.x + Math.cos(e.ang) * e.len), ey = sy(e.y + Math.sin(e.ang) * e.len);
+        const x0s = sx(e.x), y0s = sy(e.y);
+        ctx.strokeStyle = e.color;
+        ctx.lineCap = 'round';
+        ctx.globalAlpha = (1 - k) * 0.3;
+        ctx.lineWidth = (e.w || 4) * 4 * (1 - k) + 2;
+        ctx.beginPath(); ctx.moveTo(x0s, y0s); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.globalAlpha = 1 - k;
+        ctx.lineWidth = (e.w || 4) * (1 - k) + 0.5;
+        ctx.beginPath(); ctx.moveTo(x0s, y0s); ctx.lineTo(ex, ey); ctx.stroke();
+        ctx.lineCap = 'butt';
+        ctx.lineWidth = 2;
+      } else if(e.type === 'wave'){
+        // 剑浪三叠：朝瞄准方向扩散的弧形剑浪
+        const rr = 24 + (e.r1 - 24) * k;
+        ctx.strokeStyle = e.color;
+        ctx.globalAlpha = (1 - k) * 0.55;
+        ctx.lineWidth = (e.w || 10) * (1 - k) + 1;
+        ctx.beginPath(); ctx.arc(px, py, rr, e.ang - 0.95, e.ang + 0.95); ctx.stroke();
+        ctx.globalAlpha = 1 - k;
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(px, py, rr - 3, e.ang - 0.9, e.ang + 0.9); ctx.stroke();
+      } else if(e.type === 'meteor'){
+        // 燃念飞石：巨石拖着火尾从天而降（落点先亮预警圈）
+        const k2 = Math.min(1, e.t / e.dur);
+        ctx.globalAlpha = 0.4;
+        ctx.strokeStyle = '#fb923c';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.ellipse(px, py, 70 * (0.5 + k2 * 0.5), 26 * (0.5 + k2 * 0.5), 0, 0, Math.PI * 2); ctx.stroke();
+        const fy = sy(e.y - 250) + (py - sy(e.y - 250)) * k2 * k2;   // 加速下落
+        ctx.globalAlpha = 0.55;
+        ctx.strokeStyle = '#f97316';
+        ctx.lineCap = 'round';
+        ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.moveTo(px + 34, fy - 96); ctx.lineTo(px, fy); ctx.stroke();
+        ctx.lineCap = 'butt';
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = '#44403c';
+        ctx.beginPath(); ctx.arc(px, fy, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fb923c';
+        ctx.beginPath(); ctx.arc(px + 3, fy - 5, 4.5, 0, Math.PI * 2); ctx.fill();
+      } else if(e.type === 'tracer'){
+        // 绿豆兵卒：箭矢轨迹
+        ctx.strokeStyle = e.color;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(sx(e.x), sy(e.y)); ctx.lineTo(sx(e.tx), sy(e.ty)); ctx.stroke();
       } else if(e.type === 'halberd'){
         // 万戟：戟林从地刺出（竖直戟杆+戟刃）
         for(let i = 0; i < 14; i++){
@@ -5985,6 +6523,8 @@ const Dungeon = {
       ctx.globalAlpha = 1;
       ctx.restore();
     }
+    // 召唤物（友军）：画在怪物下面一层
+    for(const a of s.allies) this.drawAlly(ctx, a);
     // 怪物（程序化绘制）
     for(const m of s.monsters){
       const px = sx(m.x), py = sy(m.y);
@@ -6018,6 +6558,14 @@ const Dungeon = {
         ctx.fillText('精英·' + (m.affix || ''), px, py - m.r - 22);
       }
       this.drawMonster(ctx, m, px, py);
+      // 俯首歌/斗战胜伏奴：倒戈中的怪物——粉色光环 + 头顶爱心
+      if((m.charmT || 0) > 0){
+        ctx.strokeStyle = 'rgba(249,168,212,.8)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(px, py, m.r + 5, 0, Math.PI * 2); ctx.stroke();
+        ctx.lineWidth = 2;
+        this.emoji('💗', px, py - m.r - 10, 15);
+      }
       // 尊者/小BOSS 名字条：血条上方金字（幽魂真身形态追加·真身标记）
       if(m.type === 'boss' || m.type === 'miniboss'){
         const nm = m.mname + (m.type === 'miniboss' ? ('·' + (m.btag || '')) : (m.vForms && m.vForms.length > 1 && (m.formIdx || 0) > 0 ? '·真身' : ''));
@@ -7038,7 +7586,7 @@ const Dungeon = {
         if(slot.passive){
           ctx.fillStyle = '#fde68a';
           ctx.font = '9px sans-serif';
-          ctx.fillText('被动·就绪', x0 + bw2 / 2, sy0 + bw2 / 2 + 12);
+          ctx.fillText(this.passiveStatus(), x0 + bw2 / 2, sy0 + bw2 / 2 + 12);
         }
       } else {
         ctx.fillStyle = '#4b5378';
@@ -7049,6 +7597,33 @@ const Dungeon = {
       ctx.font = 'bold 10px sans-serif';
       ctx.fillText(slot.key, x0 + bw2 / 2, sy0 - 8);
     });
+  },
+  /* 召唤物：影子 + 表情符号（上下浮动）+ 血条；快消散时闪烁；胆怯时头顶冒 😨 */
+  drawAlly(ctx, a){
+    const d = D_ALLIES[a.kind];
+    // sx/sy 是 render() 里的局部函数，这里自己按相机偏移换算
+    const px = a.x - this.s.camX, py = a.y - this.s.camY;
+    if(px < -60 || px > D_W + 60 || py < -60 || py > D_H + 60) return;
+    const fade = a.life < 2 ? 0.35 + 0.65 * Math.abs(Math.sin(a.life * 10)) : 1;
+    ctx.globalAlpha = 0.25 * fade;
+    ctx.fillStyle = '#000';
+    ctx.beginPath(); ctx.ellipse(px, py + a.r * 0.9, a.r * 0.9, a.r * 0.35, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = (d.ghost ? 0.62 : 1) * fade;
+    this.emoji(d.emoji, px, py + Math.sin(a.t * 7) * 2, a.r * 2.1);
+    if(a.flash > 0){
+      ctx.globalAlpha = 0.55;
+      ctx.fillStyle = '#fff';
+      ctx.beginPath(); ctx.arc(px, py, a.r * 0.8, 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    if(a.hp < a.hpMax){
+      const w = a.r * 2;
+      ctx.fillStyle = 'rgba(10,13,28,.7)';
+      ctx.fillRect(px - w / 2, py + a.r + 3, w, 4);
+      ctx.fillStyle = '#4ade80';
+      ctx.fillRect(px - w / 2, py + a.r + 3, w * Math.max(0, a.hp / a.hpMax), 4);
+    }
+    if(a.fear) this.emoji('😨', px + a.r * 0.9, py - a.r - 3, 13);
   },
   drawEyes(ctx, px, py, off, lookX, lookY, scale = 1){
     ctx.fillStyle = '#fff';
