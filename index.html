@@ -480,6 +480,14 @@ body.dfull .d-overlay-card{ max-width:780px; padding:24px 28px; }
 .buff-btn:hover{ border-color:var(--acc); transform:translateX(4px); }
 .buff-btn b{ font-size:15px; }
 .buff-btn .dim{ font-size:12px; }
+/* 杀招选择卡：整卡是容器，操作按钮在卡内（Q/F 都满时给"替换 Q / 替换 F"两个按钮） */
+.skill-pick{ display:flex; flex-direction:column; gap:3px; text-align:left; background:var(--panel2); border:1.5px solid var(--line); border-radius:9px; color:var(--ink); padding:12px 16px; }
+.skill-pick b{ font-size:15px; }
+.skill-pick .dim{ font-size:12px; }
+.sp-acts{ display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+.sp-act{ flex:1 1 190px; font-size:13px; padding:9px 10px; line-height:1.35; }
+/* 手机：按钮加高到好点按的程度，两个并排放不下时自动换行 */
+body.touch .sp-act{ min-height:46px; flex:1 1 100%; }
 /* ================= 图鉴 ================= */
 #libModal{ position:fixed; inset:0; background:rgba(5,8,20,.86); z-index:1000; display:flex; align-items:center; justify-content:center; padding:20px; }
 .lib-panel{ width:100%; max-width:min(88vw, 880px); max-height:88vh; display:flex; flex-direction:column; padding:18px 20px; }
@@ -2264,7 +2272,7 @@ const Dungeon = {
       xp: run.xp, level: run.level, xpNeed: run.xpNeed,
       maxCombo: run.maxCombo || 0,
       buffs: run.buffs || { maxhp: 0, dmg: 0, spd: 0, regen: 0, proj: 0, coin: 0 },
-      skills: run.skills || [], passive: run.passive || null, skillCd: run.skillCd || {},
+      skills: (run.skills || []).slice(0, 2), passive: run.passive || null, skillCd: run.skillCd || {},
       player: { x: 0, y: 0, r: 13 },
       monsters: [], bullets: [], eBullets: [], eBombs: [], effects: [], pickups: [], chests: [], smiths: [], shrines: [], spikes: [], soulwaves: null, darkpull: null, palms: [], soulPull: null, playerCurseT: 0, netT: 0,
       grid: null, rooms: [], startRoom: 0, bossRoom: 1, visited: new Set(), bossKilled: false,
@@ -2444,10 +2452,10 @@ const Dungeon = {
     if(it.kind === 'heal') return { name: '💗 立即回满血', desc: '生命恢复至上限' };
     return { name: '⏱ 全技能冷却清零', desc: 'Q/F/蛊虫杀招立即可用' };
   },
-  applyShopItem(it){
+  applyShopItem(it, slotIdx){
     const s = this.s;
     if(it.kind === 'relic') this.grantRelic(it.relicId, 'shop');
-    else if(it.kind === 'skill'){ s.skills.push(it.skillId); }
+    else if(it.kind === 'skill'){ this.learnSkill(D_SKILLS.find(x => x.id === it.skillId), slotIdx); }   // 满槽时由玩家选定替换哪个槽
     else if(it.kind === 'buff'){ const b = D_BUFFS.find(x => x.id === it.buffId); s.buffs[b.id] = (s.buffs[b.id] || 0) + 1; if(b.id === 'maxhp'){ s.hpMax += 12; s.hp += 12; } }
     else if(it.kind === 'heal'){ s.hp = s.hpMax; }
     else if(it.kind === 'cdclear'){ Object.keys(s.skillCd).forEach(k => { s.skillCd[k] = 0; }); }
@@ -2458,6 +2466,8 @@ const Dungeon = {
     s.paused = true;
     s.shopOpen = true;
     this._shopLast = null;
+    // 在售商品 = 没买过的；杀招还要排除"进货之后才学会"的，否则买回来会和已有槽位重复
+    const live = () => shop.stock.filter(x => !x.bought && !(x.kind === 'skill' && s.skills.includes(x.skillId)));
     const ov = $('#dOverlay'), card = $('#dOverlayCard');
     ov.classList.remove('hidden');
     const render = () => {
@@ -2465,21 +2475,32 @@ const Dungeon = {
         <div class="d-quiz-title">🪙 仙窍商店</div>
         <div class="dim" style="text-align:center;font-size:13px;margin-bottom:8px">金币可直接购买强化——本次冒险内生效。当前金币：<b style="color:#fbbf24">${s.coinsEarned}</b></div>
         ${this._shopLast ? `<div class="shop-note">✓ 已获得 <b>${this._shopLast.name}</b>：${esc(this._shopLast.desc)}</div>` : ''}
-        <div id="shopList">${shop.stock.filter(it => !it.bought).map((it, i) => {
+        <div id="shopList">${live().map((it, i) => {
           const info = this.shopItemInfo(it);
           const afford = s.coinsEarned >= it.price;
+          // 杀招且 Q/F 都满：不再"买了却放不出来"，直接在卡上让玩家选买下后替换哪个槽
+          if(it.kind === 'skill' && s.skills.length >= 2){
+            const nm = k => { const d = D_SKILLS.find(x => x.id === s.skills[k]); return d ? d.name : ''; };
+            return `<div class="skill-pick" style="margin:6px 0">
+              <b>${info.name}</b><br><span class="dim" style="font-size:12px">${info.desc}</span><span style="float:right;color:#fbbf24;font-weight:800">🪙 ${it.price}</span>
+              <div class="sp-acts">
+                <button class="btn ${afford ? 'primary' : 'ghost'} sp-act" data-i="${i}" data-slot="0" ${afford ? '' : 'disabled'}>🔄 买下并替换 Q 槽的「${nm(0)}」</button>
+                <button class="btn ${afford ? 'primary' : 'ghost'} sp-act" data-i="${i}" data-slot="1" ${afford ? '' : 'disabled'}>🔄 买下并替换 F 槽的「${nm(1)}」</button>
+              </div></div>`;
+          }
           return `<button class="btn ${afford ? 'primary' : 'ghost'}" data-i="${i}" style="display:block;width:100%;margin:6px 0;text-align:left" ${afford ? '' : 'disabled'}>
             <b>${info.name}</b>${info.relic ? relicTagHtml(info.relic) : ''}<br><span class="dim" style="font-size:12px">${info.desc}</span>${info.relic ? `<br><span class="rp-detail">${esc(info.relic.detail)}</span>` : ''}<span style="float:right;color:#fbbf24;font-weight:800">🪙 ${it.price}</span></button>`;
         }).join('') || '<div class="dim" style="text-align:center;padding:20px">本店商品已售罄——下次再来！</div>'}</div>
         <div style="text-align:center;margin-top:10px"><button class="btn ghost" id="shopClose">离开商店（继续冒险）</button></div>`;
       $$('#shopList button', card).forEach(btn => {
         btn.onclick = () => {
-          const it = shop.stock.filter(x => !x.bought)[+btn.dataset.i];
+          const it = live()[+btn.dataset.i];
           if(!it || s.coinsEarned < it.price) return;
           s.coinsEarned -= it.price;
           it.bought = true;
-          this.applyShopItem(it);
+          this.applyShopItem(it, btn.dataset.slot === undefined ? undefined : +btn.dataset.slot);
           this._shopLast = this.shopItemInfo(it);
+          if(it.kind === 'skill'){ const at = s.skills.indexOf(it.skillId); if(at === 0 || at === 1) this._shopLast.desc += at === 0 ? '（已放入 Q 槽）' : '（已放入 F 槽）'; }
           Sound.play('crit');
           if(shop.stock.every(x => x.bought)) shop.used = true;
           render();
@@ -2946,40 +2967,65 @@ const Dungeon = {
       }
     });
   },
+  /* 把杀招放进槽位（传承碑 / 商店共用）。
+   * slotIdx 省略时自动找空位；主动技且 Q/F 都满、又没指定槽位 → 返回 null，由界面让玩家自己选替换谁。
+   * 返回：'Q' / 'F'（放进的主动槽）或 'passive' */
+  learnSkill(sk, slotIdx){
+    const s = this.s;
+    if(!sk) return null;
+    if(s.skills.length > 2) s.skills.length = 2;   // 旧存档防御：早期商店在满槽时买杀招会多塞一个放不出来的
+    if(sk.passive){
+      s.passive = sk.id;
+      delete s.skillCd[sk.id];
+      return 'passive';
+    }
+    let idx = slotIdx;
+    if(idx === undefined || idx === null || idx === '') idx = s.skills.length < 2 ? s.skills.length : -1;
+    if(idx < 0) return null;
+    const old = s.skills[idx];
+    if(old && old !== sk.id) delete s.skillCd[old];   // 被换下的杀招带走自己的冷却
+    s.skills[idx] = sk.id;
+    delete s.skillCd[sk.id];                          // 新杀招立即可用
+    return idx === 0 ? 'Q' : 'F';
+  },
+  /* 传承碑三选一。有空槽 → 直接放入；Q/F 都满 → 每张卡下面让玩家选"替换 Q"还是"替换 F"
+   *（以前是固定顶掉 Q 槽，玩家没法决定） */
   openSkillPick(){
     const s = this.s;
     s.paused = true; s.quizOpen = true;
     const ov = $('#dOverlay'), card = $('#dOverlayCard');
     ov.classList.remove('hidden');
+    if(s.skills.length > 2) s.skills.length = 2;
     const owned = new Set([...s.skills, s.passive].filter(Boolean));
     const picks = shuffle(D_SKILLS.filter(sk => !owned.has(sk.id))).slice(0, 3);
+    const full = s.skills.length >= 2;
+    const slotName = i => { const d = D_SKILLS.find(x => x.id === s.skills[i]); return d ? d.name : '空'; };
+    const learn = (sk, slotIdx) => {
+      const where = this.learnSkill(sk, slotIdx);
+      if(!where) return;
+      Sound.play('crit');
+      ov.classList.add('hidden');
+      s.quizOpen = false; s.paused = false;
+      this.msg('📜 杀招习得【' + sk.name + '】' + (where === 'passive' ? '（被动：死亡自动触发）' : '（' + where + ' 键释放）'));
+    };
+    const actBtn = (b, slotIdx, text) => '<button class="btn primary sp-act" data-skill="' + b.id + '"' +
+      (slotIdx === undefined ? '' : ' data-slot="' + slotIdx + '"') + '>' + text + '</button>';
     card.innerHTML = `
       <div class="d-quiz-title">📜 杀招传承成功！</div>
-      <div class="d-pause-text">选择一个杀招习得（本局有效；主动技 Q/F 释放，三气归来为被动）</div>
+      <div class="d-pause-text">选择一个杀招习得（本局有效；主动技 Q/F 释放，三气归来为被动）${full ? '。Q/F 都已占满——每张卡下面可以选替换掉哪一个' : ''}</div>
       <div class="buff-list">${picks.map(b => `
-        <button class="buff-btn" data-id="${b.id}">
+        <div class="skill-pick">
           <b>${b.name}　<span class="dim">【${b.dao}】</span></b>
           <span class="dim">${b.desc}${b.cd ? ' · 冷却' + b.cd + '秒' : ''}</span>
-        </button>`).join('')}</div>
-      <div class="d-pause-text" style="margin-top:8px">当前：${s.skills.map(id => D_SKILLS.find(x => x.id === id).name).join('、') || '（主动槽空）'}${s.passive ? ' ＋ 被动【三气归来】' : ''}</div>`;
-    $$('.buff-btn', card).forEach(btn => {
-      btn.onclick = () => {
-        const sk = D_SKILLS.find(x => x.id === btn.dataset.id);
-        if(sk.passive){
-          s.passive = sk.id;
-        } else if(s.skills.length < 2){
-          s.skills.push(sk.id);
-        } else {
-          const old = s.skills.shift();
-          delete s.skillCd[old];
-          s.skills.push(sk.id);
-        }
-        delete s.skillCd[sk.id];
-        Sound.play('crit');
-        ov.classList.add('hidden');
-        s.quizOpen = false; s.paused = false;
-        this.msg('📜 杀招习得【' + sk.name + '】' + (sk.passive ? '（被动：死亡自动触发）' : (s.skills.indexOf(sk.id) === 0 ? '（Q键释放）' : '（F键释放）')));
-      };
+          <div class="sp-acts">${
+            b.passive ? actBtn(b, undefined, '✨ 习得被动')
+              : !full ? actBtn(b, undefined, '✨ 习得 · 放入 ' + (s.skills.length === 0 ? 'Q' : 'F') + ' 槽')
+              : actBtn(b, 0, '🔄 替换 Q 槽的「' + slotName(0) + '」') + actBtn(b, 1, '🔄 替换 F 槽的「' + slotName(1) + '」')
+          }</div>
+        </div>`).join('')}</div>
+      <div class="d-pause-text" style="margin-top:8px">当前：Q【${slotName(0)}】　F【${slotName(1)}】${s.passive ? ' ＋ 被动【三气归来】' : ''}</div>`;
+    $$('.sp-act', card).forEach(btn => {
+      btn.onclick = () => learn(D_SKILLS.find(x => x.id === btn.dataset.skill), btn.dataset.slot === undefined ? undefined : +btn.dataset.slot);
     });
   },
   aimAngle(){
@@ -7518,7 +7564,7 @@ function openLibrary(kind){
       return null;
     };
     body.innerHTML = `
-      <div class="lib-tip">在地牢中找到 📜 <b>杀招传承碑</b>，答题即可 3 选 1 习得（本局有效，主动技 Q/F 释放，各技能有冷却）。${run ? '当前为本次冒险的传承状态。' : '当前没有进行中的冒险。'}</div>
+      <div class="lib-tip">在地牢中找到 📜 <b>杀招传承碑</b>，答题即可 3 选 1 习得（本局有效，主动技 Q/F 释放，各技能有冷却）。Q/F 两个槽都满时，可以自己选择替换掉哪一个。${run ? '当前为本次冒险的传承状态。' : '当前没有进行中的冒险。'}</div>
       ${D_SKILLS.map(sk => {
         const slot = slotOf(sk.id);
         const guInfo = D_GU.find(g => g.skill === sk.id);
