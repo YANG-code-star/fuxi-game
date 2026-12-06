@@ -368,6 +368,78 @@ body.dfull #app{ max-width:none; padding:10px 14px 20px; }
   overflow-y:auto; z-index:5;
 }
 .d-overlay.hidden{ display:none; }
+/* ---------- 圣物栏 / 获得横幅（用 DOM 画：文字清晰，不随画布缩放变小） ---------- */
+#relicBar{ position:absolute; left:calc(var(--cvx, 8px) + 12px); bottom:12px; z-index:4; display:none; flex-direction:column; align-items:flex-start; gap:4px; max-width:min(calc(var(--cvw, 100%) - 24px), var(--skillL, 9999px)); font-size:13px; }
+#relicBar.on{ display:flex; }
+.relic-row{ display:flex; align-items:center; flex-wrap:wrap; gap:5px; padding:4px 8px; background:rgba(10,13,28,.86); border:1px solid rgba(192,132,252,.55); border-radius:11px; box-shadow:0 4px 16px rgba(0,0,0,.4); }
+.relic-cap{ font-size:11px; font-weight:800; color:#c084fc; white-space:nowrap; margin-right:3px; }
+.relic-ico{ position:relative; width:34px; height:34px; flex:none; padding:0; border-radius:9px; border:1px solid rgba(139,147,184,.4); background:rgba(255,255,255,.06); font-family:inherit; font-size:19px; line-height:32px; text-align:center; color:#fff; cursor:pointer; overflow:hidden; transition:transform .12s ease, border-color .12s ease; }
+.relic-ico:hover{ border-color:#c084fc; transform:translateY(-2px); }
+.relic-ico .ri-fill{ position:absolute; left:0; bottom:0; width:100%; height:0%; background:rgba(96,165,250,.45); pointer-events:none; }
+.relic-ico .ri-emoji{ position:relative; }
+.relic-ico.hot{ border-color:#f87171; box-shadow:0 0 10px rgba(248,113,113,.8); }
+.relic-ico.hot .ri-fill{ background:rgba(248,113,113,.55); }
+.relic-ico.proc{ animation:relicProc .8s ease-out; }
+@keyframes relicProc{ 0%{ box-shadow:0 0 0 0 rgba(251,191,36,.95); border-color:#fbbf24; transform:scale(1.22); } 100%{ box-shadow:0 0 0 14px rgba(251,191,36,0); border-color:rgba(139,147,184,.4); transform:scale(1); } }
+/* 触发提示条：固定占位一行（不显示时全透明），避免每次触发都让圣物栏上下跳 */
+.relic-ticker{ display:block; height:26px; line-height:16px; padding:4px 10px; font-size:12.5px; font-weight:800; color:#fde68a; background:rgba(10,13,28,.9); border:1px solid rgba(251,191,36,.45); border-radius:8px; white-space:nowrap; max-width:100%; overflow:hidden; text-overflow:ellipsis; opacity:0; transition:opacity .15s ease; }
+.relic-ticker.on{ opacity:1; }
+/* 悬停说明卡（电脑端） */
+#relicBar .relic-tip{ display:none; position:absolute; left:0; bottom:calc(100% + 6px); width:252px; padding:10px 12px; background:rgba(10,13,28,.97); border:1px solid rgba(192,132,252,.6); border-radius:10px; text-align:left; cursor:default; box-shadow:0 8px 24px rgba(0,0,0,.55); z-index:2; }
+#relicBar .relic-tip.on{ display:block; }
+#relicBar .rt-head{ display:flex; align-items:center; gap:8px; font-size:15px; color:#fff; }
+#relicBar .rt-emoji{ font-size:22px; }
+#relicBar .rt-desc{ font-size:13px; color:var(--ink); line-height:1.55; margin-top:6px; }
+#relicBar .rt-status{ font-size:12.5px; font-weight:800; color:#60a5fa; margin-top:6px; line-height:1.5; }
+#relicBar .rt-status:empty{ display:none; }
+#relicBar .rt-status.hot{ color:#fb7185; }
+#relicBar .rt-more{ font-size:11px; color:var(--dim); margin-top:7px; }
+/* 手机：圣物栏挪到画面左上角（左下角被摇杆占着），点图标直接开图鉴 */
+body.touch #relicBar{ bottom:auto; top:calc(var(--cvy, 8px) + var(--hudH, 30px) + 2px); left:calc(var(--cvx, 8px) + 8px); max-width:min(calc(var(--cvw, 100%) - 16px), var(--mmL, 9999px)); z-index:35; }
+/* 手机：圣物栏层级压过摇杆区（折成两行时下沿也能点到）；暂停/答题时隐藏，不盖住弹层 */
+body.touch #relicBar.off{ display:none !important; }
+body.touch .relic-ico{ width:32px; height:32px; line-height:30px; font-size:18px; }
+/* 分类小标签（图鉴 / 横幅 / 悬停说明共用） */
+.rt-cat{ display:inline-block; font-size:11px; font-weight:800; padding:1px 7px; border-radius:6px; border:1px solid currentColor; margin-left:8px; vertical-align:1px; }
+/* 获得圣物横幅：画布顶部居中 */
+#relicBanner{ position:absolute; left:calc(var(--cvx, 8px) + var(--cvw, 100%) / 2); top:calc(var(--cvy, 8px) + var(--hudH, 30px) + 6px); transform:translate(-50%, -10px); z-index:4; display:flex; flex-direction:column; align-items:center; gap:6px; width:max-content; max-width:calc(var(--cvw, 100%) - 24px); opacity:0; visibility:hidden; pointer-events:none; transition:opacity .25s ease, transform .25s ease, visibility .25s; }
+#relicBanner.on{ opacity:1; visibility:visible; transform:translate(-50%, 0); }
+.relic-note{ display:flex; align-items:flex-start; gap:10px; padding:8px 14px 8px 10px; background:rgba(10,13,28,.94); border:1px solid rgba(192,132,252,.7); border-left:4px solid #c084fc; border-radius:11px; box-shadow:0 6px 20px rgba(0,0,0,.5); text-align:left; }
+.relic-note .rn-emoji{ font-size:30px; line-height:1.15; flex:none; filter:drop-shadow(0 0 8px rgba(192,132,252,.8)); }
+.relic-note .rn-title{ font-size:15px; font-weight:900; color:#fff; }
+.relic-note .rn-title b{ color:#e9d5ff; }
+.relic-note .rn-desc{ font-size:13px; color:var(--ink); margin-top:2px; line-height:1.5; }
+.relic-note .rn-src{ font-size:11px; font-weight:800; color:#c084fc; background:rgba(192,132,252,.14); padding:1px 7px; border-radius:6px; margin-left:8px; vertical-align:1px; }
+/* 三选一 / 商店里的圣物卡片 */
+.rp-ico{ font-size:34px; line-height:1.15; flex:none; }
+.rp-body{ flex:1; min-width:0; }
+.rp-desc{ display:block; font-size:13.5px; color:var(--ink); line-height:1.55; margin-top:4px; }
+.rp-detail{ display:block; font-size:12px; color:var(--dim); line-height:1.65; margin-top:4px; }
+.shop-note{ font-size:13px; color:var(--ink); background:rgba(74,222,128,.1); border-left:3px solid var(--good); border-radius:8px; padding:8px 12px; margin-bottom:10px; line-height:1.6; }
+/* 圣物图鉴卡片 */
+.relic-grid{ display:grid; grid-template-columns:repeat(auto-fill, minmax(270px, 1fr)); gap:10px; }
+.lib-body .relic-item{ align-items:flex-start; }
+.relic-glyph{ width:40px; height:40px; flex:none; border-radius:10px; border:1px solid rgba(192,132,252,.55); background:rgba(192,132,252,.12); font-size:24px; line-height:38px; text-align:center; }
+.lib-item.locked .relic-glyph{ filter:grayscale(1); border-color:var(--line); background:rgba(255,255,255,.04); }
+.relic-item .ri-desc{ font-size:13px; color:var(--ink); line-height:1.55; margin-top:2px; }
+.relic-item .ri-detail{ font-size:12.5px; color:var(--dim); line-height:1.65; margin-top:4px; }
+.relic-item .ri-live{ font-size:12.5px; font-weight:800; color:#60a5fa; margin-top:5px; }
+.relic-item .ri-live.hot{ color:#fb7185; }
+/* 顶栏按钮 = 图标 + 文字：电脑横排（外观不变）；手机横屏上下排，7 个按钮放得下且标题不折行 */
+.d-topbar .tb .tb-i{ margin-right:5px; }
+.d-topbar .tb .tb-badge{ display:none; margin-left:6px; padding:0 6px; border-radius:9px; background:#c084fc; color:#1a1033; font-size:11px; font-weight:900; line-height:16px; }
+.d-topbar .tb .tb-badge.on{ display:inline-block; }
+.d-topbar .tb.has-relic .tb-i{ filter:drop-shadow(0 0 6px rgba(192,132,252,.95)); }
+body.touch .d-topbar .tb{ flex:none; position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:3px 6px; min-width:50px; line-height:1.15; }
+body.touch .d-topbar .tb .tb-i{ margin-right:0; font-size:16px; }
+body.touch .d-topbar .tb .tb-t{ font-size:10.5px; }
+body.touch .d-topbar .tb .tb-badge{ position:absolute; top:-6px; right:-5px; margin:0; }
+@media (orientation: landscape){
+  body.touch .d-topbar{ flex-wrap:nowrap; gap:6px; padding:2px 0 6px; }
+  body.touch .d-topbar .d-title{ flex:1 1 auto; min-width:0; max-width:none; font-size:12.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+}
+/* 手机地牢内：页面不留底部空白，避免游玩时整页上下滑动 */
+body.touch.dfull #app{ padding-bottom:10px; }
 /* ---------- 移动端触屏适配 ---------- */
 #joyZone{ position:fixed; left:0; bottom:0; width:45%; height:58%; z-index:30; display:none; touch-action:none; }
 #joyBase{ position:fixed; width:104px; height:104px; border-radius:50%; border:2px solid rgba(192,132,252,.55); background:rgba(20,24,44,.45); left:30px; bottom:40px; opacity:.35; pointer-events:none; }
@@ -1625,26 +1697,83 @@ const D_SHOP = [
   { id: 'startrelic',name: '开局随机圣物',      max: 2, cost: l => 200 + (l || 0) * 200 },
   { id: 'gdam',      name: '全局伤害 +5%',      max: 3, cost: l => 150 + (l || 0) * 100 }
 ];
-/* ---------- 圣物系统：地牢局内可收集的被动宝物（每局重置） ---------- */
+/* ---------- 圣物系统：地牢局内可收集的被动宝物（每局重置） ----------
+ * cat：分类（atk 攻击 / def 防御 / aux 辅助 / eco 经济）
+ * desc：一句话效果（圣物栏悬停、商店、获得横幅用）
+ * detail：详细机制与使用心得（圣物图鉴用）
+ * status(s)：局内实时状态，返回 { text, cls? }；cls='hot' 显示为红色 */
+const D_RELIC_CATS = { atk: ['攻击', '#fb7185'], def: ['防御', '#4ade80'], aux: ['辅助', '#60a5fa'], eco: ['经济', '#fbbf24'] };
 const D_RELICS = [
-  { id: 'relicBloodRage', emoji: '😡', name: '血怒蛊', desc: '受伤后攻速+50%，持续5秒' },
-  { id: 'relicSpringAutumn', emoji: '🦋', name: '春秋蝉残片', desc: '复活不再降低防御（免除怪物伤害递增）' },
-  { id: 'relicThunderArmor', emoji: '⚡', name: '雷甲蛊', desc: '每8秒自动对周围敌人落雷（40伤害）' },
-  { id: 'relicLuck', emoji: '🍀', name: '运道符', desc: '金币获取 +50%' },
-  { id: 'relicSwordPill', emoji: '⚔️', name: '剑丸蛊', desc: '武器弹丸 +1' },
-  { id: 'relicJade', emoji: '🟢', name: '玉璧', desc: '每层开始时回复30%生命' },
-  { id: 'relicStarDisk', emoji: '🔵', name: '星罗盘', desc: '暴击率 +15%' },
-  { id: 'relicBeastHide', emoji: '🛡️', name: '万兽皮', desc: '生命上限 +40' },
-  { id: 'relicWind', emoji: '🌀', name: '风行蛊', desc: '移动速度 +15%' },
-  { id: 'relicGreed', emoji: '🪙', name: '贪婪蛊', desc: '击杀10%概率爆出10倍金币雨' },
-  { id: 'relicIcePearl', emoji: '❄️', name: '冰魄珠', desc: '攻击15%概率冻结减速敌人' },
-  { id: 'relicBurningTalisman', emoji: '🔥', name: '焚天符', desc: '攻击15%概率灼烧敌人（10/秒持续2秒）' },
-  { id: 'relicHourglass', emoji: '⏳', name: '岁月沙漏', desc: '杀招冷却速度 ×1.4' },
-  { id: 'relicRevive', emoji: '💗', name: '复生蛊', desc: '额外一次满血复活机会（用后消失）' }
+  { id: 'relicBloodRage', emoji: '😡', name: '血怒蛊', cat: 'atk',
+    desc: '受伤后攻速 +50%，持续 5 秒',
+    detail: '每次被怪物或弹幕打中（实际扣血）就进入 5 秒狂暴：射速 ×1.5，期间再受伤会重新计 5 秒。狂暴时角色周围冒红色怒气，图标上的红条走完即结束。',
+    status: s => (s.rageT || 0) > 0
+      ? { text: '狂暴中：攻速 +50%，剩余 ' + s.rageT.toFixed(1) + ' 秒', cls: 'hot' }
+      : { text: '待触发：受伤后自动狂暴 5 秒' } },
+  { id: 'relicSpringAutumn', emoji: '🦋', name: '春秋蝉残片', cat: 'def',
+    desc: '复活后不再叠加「怪物伤害 +15%」的惩罚',
+    detail: '本游戏每次复活（答题复活、蛊虫喂养复活、被动·三气归来）都会让本局怪物伤害永久 +15%。持有它之后，无论复活多少次都不再叠加，越早拿到越划算。',
+    status: s => ({ text: '已生效：当前怪物伤害倍率 ×' + (s.dmgTakenMult || 1).toFixed(2) + '（复活不再 +15%）' }) },
+  { id: 'relicThunderArmor', emoji: '⚡', name: '雷甲蛊', cat: 'atk',
+    desc: '每 8 秒放出雷击环，对身边全部敌人造成 40 伤害',
+    detail: '冷却一到自动放出一圈雷（蓝色扩散环 + ⚡-40 飘字），命中身边约 120 像素内的所有敌人。注意：到点就放、不管身边有没有怪，冷却都会重新计时——所以贴着怪打才能雷雷命中。图标上的蓝条是蓄能进度。',
+    status: s => (s.thunderCd || 0) > 0.2 ? { text: '蓄雷中：' + (s.thunderCd || 0).toFixed(1) + ' 秒后落雷' } : { text: '即将落雷！' } },
+  { id: 'relicLuck', emoji: '🍀', name: '运道符', cat: 'eco',
+    desc: '击杀掉落的金币 +50%',
+    detail: '每只怪被击杀时掉落的金币枚数 ×1.5，可与天赋里的金币加成、福运加持等叠加。只影响击杀掉落，不影响宝箱和答题奖励的金币。',
+    status: () => ({ text: '常驻生效：击杀金币掉落 ×1.5' }) },
+  { id: 'relicSwordPill', emoji: '⚔️', name: '剑丸蛊', cat: 'atk',
+    desc: '每次开火多射 1 发弹丸',
+    detail: '所有武器的弹丸数 +1，可与散弹天赋、杀招带来的弹丸加成叠加。多弹丸武器（如红莲散）加一发，实际输出提升更明显。',
+    status: () => ({ text: '常驻生效：弹丸 +1' }) },
+  { id: 'relicJade', emoji: '🟢', name: '玉璧', cat: 'def',
+    desc: '进入新的一层时回复 30% 生命上限',
+    detail: '每层开始时，在过层基础回血（+10）之外，再回复生命上限的 30%（不超过上限）。血上限越高回得越多，和万兽皮很搭。',
+    status: s => ({ text: '常驻生效：下次过层回复 ' + Math.round(s.hpMax * 0.3) + ' 点' }) },
+  { id: 'relicStarDisk', emoji: '🔵', name: '星罗盘', cat: 'atk',
+    desc: '暴击率 +15%（基础 15% → 30%）',
+    detail: '每发弹丸的暴击率从 15% 提到 30%；暴击伤害为 1.7 倍，带橙色爆裂特效和「暴击」飘字。射速越快的武器，星罗盘的收益越高。',
+    status: () => ({ text: '常驻生效：暴击率 30%，暴击 ×1.7' }) },
+  { id: 'relicBeastHide', emoji: '🛡️', name: '万兽皮', cat: 'def',
+    desc: '生命上限 +40（获得后，进入下一层时生效）',
+    detail: '一次性生效：拿到后进入下一层时，生命上限 +40 并同时回复 40 点。只在第一次过层生效一次，不会重复叠加。',
+    status: s => s.beastHideUsed ? { text: '已生效：生命上限 +40' } : { text: '等待生效：进入下一层时 +40 生命上限' } },
+  { id: 'relicWind', emoji: '🌀', name: '风行蛊', cat: 'aux',
+    desc: '移动速度 +15%',
+    detail: '移动速度 ×1.15，可与天赋、杀招的加速叠加。地牢里「躲得开」往往比「打得快」更保命，是续航型圣物。',
+    status: () => ({ text: '常驻生效：移速 ×1.15' }) },
+  { id: 'relicGreed', emoji: '🪙', name: '贪婪蛊', cat: 'eco',
+    desc: '击杀时 10% 概率额外爆出 10 枚金币',
+    detail: '每只怪被击杀时独立判定：10% 概率在原地额外撒出 10 枚金币（固定 10 枚，不受运道符加成），并飘出「🪙 贪婪蛊爆金！」。',
+    status: () => ({ text: '常驻生效：每次击杀 10% 概率爆金' }) },
+  { id: 'relicIcePearl', emoji: '❄️', name: '冰魄珠', cat: 'atk',
+    desc: '命中时 15% 概率冰缓敌人（减速 40%，持续 1.5 秒）',
+    detail: '每发弹丸命中时有 15% 概率让敌人冰缓：移动速度降为 60%，持续 1.5 秒，敌人会变蓝。弹丸越多、射速越快越容易触发。',
+    status: () => ({ text: '常驻生效：每次命中 15% 概率冰缓' }) },
+  { id: 'relicBurningTalisman', emoji: '🔥', name: '焚天符', cat: 'atk',
+    desc: '命中时 15% 概率灼烧敌人（每秒 10 伤害，持续 2 秒）',
+    detail: '每发弹丸命中时有 15% 概率点燃敌人：持续 2 秒、每秒 10 点伤害（合计 20），敌人身上会冒火粒子，被烧死的怪正常掉落。',
+    status: () => ({ text: '常驻生效：每次命中 15% 概率灼烧' }) },
+  { id: 'relicHourglass', emoji: '⏳', name: '岁月沙漏', cat: 'aux',
+    desc: '杀招冷却速度 ×1.4（冷却时间缩短约 29%）',
+    detail: 'Q/F 杀招和 C 蛊虫杀招的冷却都加快 40%：原本 10 秒的冷却约 7.1 秒转好。常驻生效，没有额外特效属正常现象。',
+    status: () => ({ text: '常驻生效：所有杀招冷却速度 ×1.4' }) },
+  { id: 'relicRevive', emoji: '💗', name: '复生蛊', cat: 'def',
+    desc: '倒下时自动满血复活一次（用后消失）',
+    detail: '生命归零时自动触发：原地满血复活并获得 2 秒无敌，不用答题，也不会叠加「怪物伤害 +15%」。排在蛊虫喂养复活、被动·三气归来之后，一次性，用后从圣物栏消失。',
+    status: () => ({ text: '待命：倒下时自动满血复活 1 次' }) }
 ];
 function hasRelic(id){
   return !!(Dungeon.s && Dungeon.s.relics && Dungeon.s.relics.includes(id));
 }
+function relicDef(id){ return D_RELICS.find(r => r.id === id); }
+/* 圣物分类标签（图鉴 / 获得横幅 / 悬停说明共用） */
+function relicTagHtml(r){
+  const c = D_RELIC_CATS[r.cat] || ['圣物', '#c084fc'];
+  return `<span class="rt-cat" style="color:${c[1]}">${c[0]}</span>`;
+}
+/* 圣物获得来源 → 横幅上的小标签 */
+const RELIC_SRC = { boss: '尊者馈赠', altar: '祭坛献祭', shop: '仙窍商店', start: '开局圣物' };
 
 /* ---------- 地牢选择页 ---------- */
 function renderDSelect(){
@@ -1682,6 +1811,7 @@ function renderDSelect(){
       <button class="btn ghost" id="btnLibSkill">📜 杀招图鉴</button>
       <button class="btn ghost" id="btnGuPanel">🫧 蛊虫</button>
       <button class="btn ghost" id="btnLibWeapon">⚔️ 武器升级库</button>
+      <button class="btn ghost" id="btnLibRelic">📕 圣物图鉴</button>
       <div class="map-exp">🪙 ${dg.coins} · 最深 ${dg.bestFloor} 层 · 击杀 ${dg.kills}</div>
     </header>
     <div class="d-tip">
@@ -1713,6 +1843,7 @@ function renderDSelect(){
   $('#btnLibSkill').onclick = () => { Sound.play('click'); openLibrary('skill'); };
   $('#btnGuPanel').onclick = () => { Sound.play('click'); openLibrary('gu'); };
   $('#btnLibWeapon').onclick = () => { Sound.play('click'); openLibrary('weapon'); };
+  $('#btnLibRelic').onclick = () => { Sound.play('click'); openLibrary('relic'); };
   const rb = $('#btnResumeRun');
   if(rb) rb.onclick = () => { Sound.play('click'); Dungeon.resume(); };
   $$('.d-card', el).forEach(card => {
@@ -1812,6 +1943,9 @@ const Dungeon = {
     dg.runs++;
     Save.save();
     this.buildScreen();
+    // 永久强化「开局随机圣物」：按强化等级开局发放不重复的随机圣物（此前只扣了金币、从没发过）
+    const srN = dg.upgrades.startrelic || 0;
+    if(srN > 0) shuffle(D_RELICS.slice()).slice(0, srN).forEach(r => this.grantRelic(r.id, 'start'));
     this.nextFloor();
     if(this.s.starBonus > 0) this.msg('🎓 凭闯关 ⭐' + this.s.starBonus + '，地牢伤害 +' + this.s.starBonus + '%！');
     show('dungeon');
@@ -1820,20 +1954,23 @@ const Dungeon = {
 
   buildScreen(){
     $('#screen-dungeon').innerHTML = `
-      <div class="d-topbar">
-        <button class="btn ghost" id="dQuit">💾 保存退出</button>
+      <div class="d-topbar" id="dTopbar">
+        <button class="btn ghost tb" id="dQuit" title="保存进度并回到地牢选择页"><span class="tb-i">💾</span><span class="tb-t">保存退出</span></button>
         <div class="d-title" id="dTitle"></div>
-        <button class="btn ghost" id="dLibSkillBtn" title="杀招图鉴（K）">📜 杀招</button>
-        <button class="btn ghost" id="dLibGuBtn" title="蛊虫库（B）">🫧 蛊虫</button>
-        <button class="btn ghost" id="dLibWeaponBtn" title="武器库（L）">⚔️ 武器</button>
-        <button class="btn ghost" id="dFullBtn" title="切换浏览器全屏">⛶ 全屏</button>
-        <button class="btn ghost" id="dPauseBtn">⏸ 暂停(P)</button>
+        <button class="btn ghost tb" id="dLibRelicBtn" title="圣物图鉴（R）"><span class="tb-i">📕</span><span class="tb-t">圣物</span><span class="tb-badge" id="dRelicBadge"></span></button>
+        <button class="btn ghost tb" id="dLibSkillBtn" title="杀招图鉴（K）"><span class="tb-i">📜</span><span class="tb-t">杀招</span></button>
+        <button class="btn ghost tb" id="dLibGuBtn" title="蛊虫库（B）"><span class="tb-i">🫧</span><span class="tb-t">蛊虫</span></button>
+        <button class="btn ghost tb" id="dLibWeaponBtn" title="武器库（L）"><span class="tb-i">⚔️</span><span class="tb-t">武器</span></button>
+        <button class="btn ghost tb" id="dFullBtn" title="切换浏览器全屏"><span class="tb-i">⛶</span><span class="tb-t">全屏</span></button>
+        <button class="btn ghost tb" id="dPauseBtn" title="暂停（P）"><span class="tb-i">⏸</span><span class="tb-t">暂停</span></button>
       </div>
       <div class="d-canvas-wrap panel">
         <canvas id="dCanvas" width="${D_W}" height="${D_H}"></canvas>
+        <div id="relicBanner"></div>
+        <div id="relicBar"></div>
         <div class="d-overlay hidden" id="dOverlay"><div class="d-overlay-card panel" id="dOverlayCard"></div></div>
       </div>
-      <div class="battle-hint" id="battleHint">⌨️ WASD/方向键 移动 · 自动瞄准开火 · E 互动 · P 暂停 · 📜🫧⚔️ 随时查图鉴 · ⛶ 全屏更爽</div>
+      <div class="battle-hint" id="battleHint">⌨️ WASD/方向键 移动 · 自动瞄准开火 · E 互动 · P 暂停 · 📜🫧⚔️📕 随时查图鉴 · ⛶ 全屏更爽</div>
       <div id="joyZone"><div id="joyBase"><div id="joyStick"></div></div></div>
       <div id="touchBtns">
         <button class="tbtn" data-act="interact">E<br><span>互动</span></button>
@@ -1857,6 +1994,7 @@ const Dungeon = {
     $('#dLibSkillBtn').onclick = () => { Sound.play('click'); openLibrary('skill'); };
     $('#dLibGuBtn').onclick = () => { Sound.play('click'); openLibrary('gu'); };
     $('#dLibWeaponBtn').onclick = () => { Sound.play('click'); openLibrary('weapon'); };
+    $('#dLibRelicBtn').onclick = () => { Sound.play('click'); openLibrary('relic'); };
     $('#dFullBtn').onclick = () => {
       Sound.play('click');
       const doc = document, el = doc.documentElement;
@@ -1875,6 +2013,7 @@ const Dungeon = {
       window.addEventListener('resize', () => this.fitCanvas());
       document.addEventListener('fullscreenchange', () => setTimeout(() => this.fitCanvas(), 60));
     }
+    this._relicSig = null; this._relicBanners = []; this._relicBSig = null;   // 页面重建：圣物栏/横幅在下一帧重新生成
     this.bindTouchControls();
     // 手机：直接横屏模式启动——自动全屏并锁定横屏（需在点击进入的手势内调用才生效）
     if(document.body.classList.contains('touch')){
@@ -1891,6 +2030,8 @@ const Dungeon = {
   bindTouchControls(){
     const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
     if(isTouch) document.body.classList.add('touch');
+    this.touchUI = document.body.classList.contains('touch');
+    this.fitCanvas();   // 触屏标记刚确定：按手机口径重算一次画布（buildScreen 里首次 fitCanvas 早于这里）
     const zone = document.querySelector('#joyZone');
     if(!zone || zone._bound) return;
     zone._bound = true;
@@ -1946,11 +2087,30 @@ const Dungeon = {
     const cv = $('#dCanvas'); if(!cv) return;
     const touchUI = document.body.classList.contains('touch');
     const tbEl = document.querySelector('#dTopbar');
-    const availW = Math.max(320, window.innerWidth - (touchUI ? 12 : 44));
-    const availH = Math.max(280, window.innerHeight - (touchUI && tbEl ? tbEl.offsetHeight + 10 : 158));
+    let availW = Math.max(320, window.innerWidth - (touchUI ? 12 : 44));
+    let availH = Math.max(280, window.innerHeight - (touchUI && tbEl ? tbEl.offsetHeight + 10 : 158));
+    const wrapEl = cv.parentElement;
+    if(touchUI && wrapEl){
+      // 手机：按真实占位量算（页面边距 + 顶栏 + 容器内边距），让画布吃满横屏的剩余空间
+      availW = Math.max(240, wrapEl.clientWidth - 16);
+      const hintEl = document.querySelector('#battleHint');
+      const topPx = cv.getBoundingClientRect().top + (window.pageYOffset || 0);
+      const appEl = document.getElementById('app');
+      const appPadB = appEl ? (parseFloat(getComputedStyle(appEl).paddingBottom) || 0) : 0;
+      // 画布下方还剩：容器下内边距 8 + 页面底部留白 + 2px 余量，都扣掉，整页才不会出现滚动
+      availH = Math.max(200, window.innerHeight - topPx - 10 - appPadB - (hintEl && hintEl.offsetParent ? hintEl.offsetHeight + 6 : 0));
+    }
     const scale = Math.min(availW / D_W, availH / D_H, touchUI ? 3.2 : 2.2);
     cv.style.width = Math.round(D_W * scale) + 'px';
     cv.style.height = Math.round(D_H * scale) + 'px';
+    if(wrapEl){
+      // 圣物栏 / 横幅定位用：画布在容器内的左边距与宽度、顶部 HUD 高度、小地图与技能槽的左缘（均换算成 CSS 像素）
+      wrapEl.style.setProperty('--cvx', cv.offsetLeft + 'px');
+      wrapEl.style.setProperty('--cvw', cv.clientWidth + 'px');
+      wrapEl.style.setProperty('--hudH', Math.round(50 * scale) + 'px');
+      wrapEl.style.setProperty('--mmL', Math.round(684 * scale) + 'px');
+      wrapEl.style.setProperty('--skillL', Math.round(296 * scale) + 'px');
+    }
     const rs = Math.max(1, Math.min(2.5, scale * (window.devicePixelRatio || 1)));
     // 与 canvas 实际 backing 比较（buildScreen 的 innerHTML 重建会把 backing 重置回 860×520，
     // 只比较 this.rs 会误判"尺寸没变"跳过更新 → 逻辑画面×rs 画到小 backing 上右下全被裁）
@@ -1973,6 +2133,7 @@ const Dungeon = {
         if(!s.paused && !s.over) this.update(dt);
         else if(Object.keys(this.keys).length) this.keys = {};   // 暂停/答题/弹层时清空按键，防松键事件丢失导致方向残留
         this.render();
+        this.syncRelicBar(dt);
       }catch(err){
         // 关键防护：异常绝不能杀死主循环（否则 rAF 不再注册，游戏直接定格成"完全动不了"）。
         // 跳过该帧、记录现场供排查，并在画面上给出提示
@@ -2008,7 +2169,7 @@ const Dungeon = {
     dg.activeRun = {
       courseId: s.courseId, mixed: s.mixed, floor: s.floor,
       wrongMode: !!s.wrongMode, wrongCleared: s.wrongCleared || 0, wrongTotal: s.wrongTotal || 0, wrongRound: s.wrongRound || 1,
-      relics: s.relics || [], starBonus: s.starBonus || 0, extraRevivesLeft: s.extraRevivesLeft || 0,
+      relics: s.relics || [], starBonus: s.starBonus || 0, extraRevivesLeft: s.extraRevivesLeft || 0, beastHideUsed: !!s.beastHideUsed,
       shopStock: s.shop ? s.shop.stock : undefined,
       wrongPool: s.wrongMode ? s.pool.map(p => ({ courseId: p.courseId, ci: p.ci, qi: p.qi })) : undefined,
       weapon: s.weapon, hp: s.hp, hpMax: s.hpMax, dmgTakenMult: s.dmgTakenMult,
@@ -2032,8 +2193,8 @@ const Dungeon = {
     const dg = Save.data.dungeon;
     if(s.floor > dg.bestFloor){ dg.bestFloor = s.floor; Save.save(); }
     s.hp = Math.min(s.hpMax, s.hp + 10);          // 过层回血 +10（封顶 hpMax）
-    if(hasRelic('relicJade')) s.hp = Math.min(s.hpMax, s.hp + Math.round(s.hpMax * 0.3));   // 玉璧：每层回血30%
-    if(hasRelic('relicBeastHide') && !s.beastHideUsed){ s.beastHideUsed = true; s.hpMax += 40; s.hp += 40; this.msg('🛡️ 万兽皮生效：生命上限 +40'); }   // 万兽皮：一次性
+    if(hasRelic('relicJade')){ const jh = Math.round(s.hpMax * 0.3); s.hp = Math.min(s.hpMax, s.hp + jh); this.relicFlash('relicJade', '🟢 玉璧 · 过层回血 +' + jh); }   // 玉璧：每层回血30%
+    if(hasRelic('relicBeastHide') && !s.beastHideUsed){ s.beastHideUsed = true; s.hpMax += 40; s.hp += 40; this.msg('🛡️ 万兽皮生效：生命上限 +40'); this.relicFlash('relicBeastHide', '🛡️ 万兽皮 · 生命上限 +40'); }   // 万兽皮：一次性
     s.smithCool = false;
     s.bullets = []; s.eBullets = []; s.eBombs = []; s.effects = []; s.pickups = []; s.floats = [];
     s.wall = null;
@@ -2092,7 +2253,7 @@ const Dungeon = {
       courseId: run.courseId, mixed: run.mixed, pool,
       wrongMode, wrongCleared: run.wrongCleared || 0, wrongTotal: run.wrongTotal || pool.length, wrongRound: run.wrongRound || 1,
       relics: run.relics || [], thunderCd: 0, rageT: 0, starBonus: run.starBonus || 0,
-      extraRevivesLeft: run.extraRevivesLeft || 0, beastHideUsed: false, shop: null, shopOpen: false,
+      extraRevivesLeft: run.extraRevivesLeft || 0, beastHideUsed: !!run.beastHideUsed, shop: null, shopOpen: false,
       usedIdx: new Set(usedIdx),
       layerStats: run.layerStats || { byCh: {}, byTag: {} },
       floor: run.floor,
@@ -2277,7 +2438,7 @@ const Dungeon = {
     return shuffle(pool).slice(0, 3);
   },
   shopItemInfo(it){
-    if(it.kind === 'relic'){ const r = D_RELICS.find(x => x.id === it.relicId); return { name: '📕 圣物·' + r.name, desc: r.desc }; }
+    if(it.kind === 'relic'){ const r = relicDef(it.relicId); return { name: '📕 圣物·' + r.name, desc: r.desc, relic: r }; }
     if(it.kind === 'skill'){ const sk = D_SKILLS.find(x => x.id === it.skillId); return { name: '📜 杀招·' + sk.name, desc: sk.desc + '（Q/F 释放）' }; }
     if(it.kind === 'buff'){ const b = D_BUFFS.find(x => x.id === it.buffId); return { name: '⬆ 天赋·' + b.name, desc: b.desc }; }
     if(it.kind === 'heal') return { name: '💗 立即回满血', desc: '生命恢复至上限' };
@@ -2285,7 +2446,7 @@ const Dungeon = {
   },
   applyShopItem(it){
     const s = this.s;
-    if(it.kind === 'relic'){ s.relics.push(it.relicId); s.floats.push({ x: s.player.x, y: s.player.y - 34, text: '📕 ' + D_RELICS.find(x => x.id === it.relicId).name, color: '#fbbf24', t: 1.1, size: 13 }); }
+    if(it.kind === 'relic') this.grantRelic(it.relicId, 'shop');
     else if(it.kind === 'skill'){ s.skills.push(it.skillId); }
     else if(it.kind === 'buff'){ const b = D_BUFFS.find(x => x.id === it.buffId); s.buffs[b.id] = (s.buffs[b.id] || 0) + 1; if(b.id === 'maxhp'){ s.hpMax += 12; s.hp += 12; } }
     else if(it.kind === 'heal'){ s.hp = s.hpMax; }
@@ -2296,17 +2457,19 @@ const Dungeon = {
     if(shop.used) return;
     s.paused = true;
     s.shopOpen = true;
+    this._shopLast = null;
     const ov = $('#dOverlay'), card = $('#dOverlayCard');
     ov.classList.remove('hidden');
     const render = () => {
       card.innerHTML = `
         <div class="d-quiz-title">🪙 仙窍商店</div>
         <div class="dim" style="text-align:center;font-size:13px;margin-bottom:8px">金币可直接购买强化——本次冒险内生效。当前金币：<b style="color:#fbbf24">${s.coinsEarned}</b></div>
+        ${this._shopLast ? `<div class="shop-note">✓ 已获得 <b>${this._shopLast.name}</b>：${esc(this._shopLast.desc)}</div>` : ''}
         <div id="shopList">${shop.stock.filter(it => !it.bought).map((it, i) => {
           const info = this.shopItemInfo(it);
           const afford = s.coinsEarned >= it.price;
           return `<button class="btn ${afford ? 'primary' : 'ghost'}" data-i="${i}" style="display:block;width:100%;margin:6px 0;text-align:left" ${afford ? '' : 'disabled'}>
-            <b>${info.name}</b><br><span class="dim" style="font-size:12px">${info.desc}</span><span style="float:right;color:#fbbf24;font-weight:800">🪙 ${it.price}</span></button>`;
+            <b>${info.name}</b>${info.relic ? relicTagHtml(info.relic) : ''}<br><span class="dim" style="font-size:12px">${info.desc}</span>${info.relic ? `<br><span class="rp-detail">${esc(info.relic.detail)}</span>` : ''}<span style="float:right;color:#fbbf24;font-weight:800">🪙 ${it.price}</span></button>`;
         }).join('') || '<div class="dim" style="text-align:center;padding:20px">本店商品已售罄——下次再来！</div>'}</div>
         <div style="text-align:center;margin-top:10px"><button class="btn ghost" id="shopClose">离开商店（继续冒险）</button></div>`;
       $$('#shopList button', card).forEach(btn => {
@@ -2316,6 +2479,7 @@ const Dungeon = {
           s.coinsEarned -= it.price;
           it.bought = true;
           this.applyShopItem(it);
+          this._shopLast = this.shopItemInfo(it);
           Sound.play('crit');
           if(shop.stock.every(x => x.bought)) shop.used = true;
           render();
@@ -2331,7 +2495,7 @@ const Dungeon = {
     $('#dOverlay').classList.add('hidden');
     s.paused = false;
   },
-  /* BOSS 击杀馈赠：圣物三选一（答题之外的奖励决策） */
+  /* BOSS 击杀馈赠：圣物三选一（答题之外的奖励决策）。卡片写全分类 + 机制详解，选之前就看得懂 */
   offerRelicChoice(){
     const s = this.s;
     const un = D_RELICS.filter(r => !s.relics.includes(r.id));
@@ -2342,20 +2506,21 @@ const Dungeon = {
     ov.classList.remove('hidden');
     card.innerHTML = `
       <div class="d-quiz-title">📜 尊者馈赠——圣物三选一</div>
-      <div class="dim" style="text-align:center;font-size:13px;margin-bottom:8px">击败尊者获得圣物认可，选择其一（本局生效）：</div>
+      <div class="dim" style="text-align:center;font-size:13px;margin-bottom:8px">击败尊者获得圣物认可，选择其一（本局生效，拿到就自动起效）：</div>
       <div id="relicList">${picks.map((r, i) => `
-        <button class="btn ghost" data-i="${i}" style="display:block;width:100%;margin:8px 0;text-align:left;padding:12px">
-          <b style="font-size:15px">${r.emoji} ${r.name}</b><br><span class="dim" style="font-size:12px">${r.desc}</span>
+        <button class="btn ghost relic-pick" data-i="${i}" style="display:flex;align-items:flex-start;gap:12px;width:100%;margin:8px 0;text-align:left;padding:12px">
+          <span class="rp-ico">${r.emoji}</span>
+          <span class="rp-body"><b style="font-size:15px">${r.name}${relicTagHtml(r)}</b>
+            <span class="rp-desc">${esc(r.desc)}</span>
+            <span class="rp-detail">${esc(r.detail)}</span></span>
         </button>`).join('')}</div>`;
     $$('#relicList button', card).forEach(btn => {
       btn.onclick = () => {
         const r = picks[+btn.dataset.i];
-        s.relics.push(r.id);
-        Sound.play('crit');
+        this.grantRelic(r.id, 'boss');
         s.floats.push({ x: s.player.x, y: s.player.y - 34, text: r.emoji + ' ' + r.name, color: '#c084fc', t: 1.3, size: 14 });
         ov.classList.add('hidden');
         s.quizOpen = false; s.paused = false;
-        this.msg('📜 圣物【' + r.name + '】已装备——' + r.desc);
       };
     });
   },
@@ -2368,7 +2533,7 @@ const Dungeon = {
     if(s.hp - cost < s.hpMax * 0.1){ this.msg('🩸 生命不足——献祭需要保留一成底血'); return; }
     s.hp -= cost;
     const r = unRelics[rnd(0, unRelics.length - 1)];
-    s.relics.push(r.id);
+    this.grantRelic(r.id, 'altar');
     al.used = true;
     this.addEffect('ring', al.x, al.y, { r0: 10, r1: 130, color: '#c084fc', dur: 0.6 });
     this.addEffect('burst', al.x, al.y, { color: '#c084fc', dur: 0.5, n: 16, r1: 100 });
@@ -3921,7 +4086,7 @@ const Dungeon = {
             if(tm.hp <= 0) this.killMonster(mi);
           }
         }
-        if(hitN > 0){ this.addEffect('ring', p.x, p.y, { r0: 20, r1: 120, color: '#93c5fd', dur: 0.4 }); Sound.play('pair'); }
+        if(hitN > 0){ this.addEffect('ring', p.x, p.y, { r0: 20, r1: 120, color: '#93c5fd', dur: 0.4 }); Sound.play('pair'); this.relicFlash('relicThunderArmor', '⚡ 雷甲蛊 · 落雷命中 ' + hitN + ' 只', -1); }
       }
     }
     // 灼烧致死结算（烈焰法杖 DOT）：烧死的怪正常结算掉落
@@ -4125,8 +4290,8 @@ const Dungeon = {
             s.floats.push({ x: m.x, y: m.y - m.r - 14, text: '☠ 死亡笔记', color: '#c4b5fd', t: 0.9, size: 14 });
             this.addEffect('slash', b.x, b.y, { color: '#c4b5fd', dur: 0.3, r1: m.r * 2.2 });
           }
-          if(hasRelic('relicIcePearl') && Math.random() < 0.15){ m.iceT = 1.5; }
-          if(hasRelic('relicBurningTalisman') && Math.random() < 0.15){ m.burnT = 2; m.burnDps = 10; }
+          if(hasRelic('relicIcePearl') && Math.random() < 0.15){ m.iceT = 1.5; this.relicFlash('relicIcePearl', '❄️ 冰魄珠 · 冰缓敌人', 3); }
+          if(hasRelic('relicBurningTalisman') && Math.random() < 0.15){ m.burnT = 2; m.burnDps = 10; this.relicFlash('relicBurningTalisman', '🔥 焚天符 · 点燃敌人', 3); }
           if(wCur.fx === 'chaos'){
             const roll = Math.random();
             if(roll < 0.3){
@@ -4401,6 +4566,7 @@ const Dungeon = {
     if(hasRelic('relicGreed') && Math.random() < 0.1){
       for(let k2 = 0; k2 < 10; k2++) s.pickups.push({ type: 'coin', x: m.x + rnd(-60, 60), y: m.y + rnd(-50, 50) });
       s.floats.push({ x: m.x, y: m.y - m.r - 10, text: '🪙 贪婪蛊爆金！', color: '#fbbf24', t: 0.9 });
+      this.relicFlash('relicGreed', '🪙 贪婪蛊 · 额外爆出 10 金币', 1);
     }
     const xpN = Math.max(1, Math.round((base.xp || 3) * (m.elite ? 2 : 1)));
     for(let k = 0; k < xpN; k++){
@@ -4550,7 +4716,7 @@ const Dungeon = {
     s.hp -= dmg;
     s.invuln = 0.8;
     s.shakeT = 0.25;
-    if(hasRelic('relicBloodRage')) s.rageT = 5;   // 血怒蛊：受伤狂暴
+    if(hasRelic('relicBloodRage')){ s.rageT = 5; this.relicFlash('relicBloodRage', '😡 血怒蛊 · 攻速 +50%（5 秒）', -1); }   // 血怒蛊：受伤狂暴
     Sound.play('wrong');
     s.floats.push({ x: s.player.x, y: s.player.y - 22, text: '-' + dmg, color: '#f87171', t: 0.8 });
     if(s.hp <= 0){
@@ -4568,7 +4734,7 @@ const Dungeon = {
       Save.save();
       s.hp = s.hpMax;
       s.invuln = 2;
-      if(!hasRelic('relicSpringAutumn')) s.dmgTakenMult += 0.15;
+      if(hasRelic('relicSpringAutumn')) this.relicFlash('relicSpringAutumn', '🦋 春秋蝉 · 本次复活不加怪物伤害', -1); else s.dmgTakenMult += 0.15;
       s.monsters.forEach(m => {
         const d = Math.hypot(m.x - s.player.x, m.y - s.player.y) || 1;
         if(d < 200){
@@ -4591,7 +4757,7 @@ const Dungeon = {
       s.passive = null;
       s.hp = s.hpMax;
       s.invuln = 2;
-      if(!hasRelic('relicSpringAutumn')) s.dmgTakenMult += 0.15;
+      if(hasRelic('relicSpringAutumn')) this.relicFlash('relicSpringAutumn', '🦋 春秋蝉 · 本次复活不加怪物伤害', -1); else s.dmgTakenMult += 0.15;
       s.monsters.forEach(m => {
         const d = Math.hypot(m.x - s.player.x, m.y - s.player.y) || 1;
         if(d < 200){
@@ -4633,7 +4799,7 @@ const Dungeon = {
       onDone: correct => {
         if(correct){
           s.revives++;
-          if(!hasRelic('relicSpringAutumn')) s.dmgTakenMult += 0.15;
+          if(hasRelic('relicSpringAutumn')) this.relicFlash('relicSpringAutumn', '🦋 春秋蝉 · 本次复活不加怪物伤害', -1); else s.dmgTakenMult += 0.15;
           s.hp = s.hpMax;
           s.invuln = 1.6;
           s.monsters.forEach(m => {
@@ -4674,6 +4840,7 @@ const Dungeon = {
         <button class="btn ghost" id="dLibSkill">📜 杀招图鉴</button>
         <button class="btn ghost" id="dGuPanel">🫧 蛊虫</button>
         <button class="btn ghost" id="dLibWeapon">⚔️ 武器库</button>
+        <button class="btn ghost" id="dLibRelic">📕 圣物图鉴</button>
       </div>`;
     $('#dResume').onclick = () => this.togglePause();
     $('#dCashOut').onclick = () => {
@@ -4686,6 +4853,155 @@ const Dungeon = {
     $('#dLibSkill').onclick = () => { Sound.play('click'); openLibrary('skill'); };
     $('#dGuPanel').onclick = () => { Sound.play('click'); openLibrary('gu'); };
     $('#dLibWeapon').onclick = () => { Sound.play('click'); openLibrary('weapon'); };
+    $('#dLibRelic').onclick = () => { Sound.play('click'); openLibrary('relic'); };
+  },
+  /* ---------- 圣物可视化 ----------
+   * 圣物栏是 DOM（不是画布）：电脑端鼠标悬停出说明卡、点击开图鉴；手机端在画面左上角、点击开图鉴。
+   * 所有获取途径都走 grantRelic()，保证"拿到必有横幅提示"；有触发时机的圣物走 relicFlash()。 */
+  grantRelic(id, src){
+    const s = this.s;
+    if(!s || s.relics.includes(id)) return;
+    s.relics.push(id);
+    const list = this._relicBanners = this._relicBanners || [];
+    list.push({ id, src: src || 'boss', t: 5 });
+    if(list.length > 3) list.shift();
+    if(src !== 'start') Sound.play('crit');
+  },
+  /* 圣物触发反馈：图标闪一下 + 圣物栏下方冒一句"谁触发了什么"
+   * throttle：同一圣物多少秒内不重复提示（-1 = 每次都提示）；高频触发的冰魄珠/焚天符靠它防刷屏 */
+  relicFlash(id, label, throttle){
+    const s = this.s;
+    if(!s || !s.relics.includes(id)) return;
+    if(!this._relicNodes){ (this._relicQueue = this._relicQueue || []).push([id, label]); return; }   // 圣物栏还没建出来：先攒着
+    const th = (throttle === undefined) ? 0.6 : throttle;
+    const now = performance.now() / 1000;
+    if(th >= 0 && this._relicProcT && now - (this._relicProcT[id] || -99) < th) return;
+    (this._relicProcT = this._relicProcT || {})[id] = now;
+    const el = this._relicNodes[id];
+    if(el){ el.classList.remove('proc'); void el.offsetWidth; el.classList.add('proc'); }
+    const tk = $('#relicTicker');
+    if(tk){
+      tk.textContent = this._relicTickLabel = label;
+      tk.classList.add('on');
+      this._relicTickT = 1.8;
+    }
+  },
+  /* 每帧调用：圣物增减时才重建圣物栏；平时只更新计时条、提示条倒计时、获得横幅 */
+  syncRelicBar(dt){
+    const s = this.s, bar = $('#relicBar');
+    if(!s || !bar) return;
+    bar.classList.toggle('off', !!(s.paused || s.over));
+    const ids = s.relics || [];
+    const sig = ids.join(',');
+    if(sig !== this._relicSig){
+      this._relicSig = sig;
+      this._relicNodes = {};
+      this._relicTipId = null;
+      bar.classList.toggle('on', ids.length > 0);
+      bar.innerHTML = ids.length
+        ? '<div class="relic-row"><span class="relic-cap">📕 圣物</span>' + ids.map(id => {
+            const r = relicDef(id);
+            return r ? `<button class="relic-ico" data-rid="${r.id}" aria-label="${esc(r.name)}：${esc(r.desc)}"><span class="ri-fill"></span><span class="ri-emoji">${r.emoji}</span></button>` : '';
+          }).join('') + '</div><div class="relic-ticker" id="relicTicker"></div><div class="relic-tip" id="relicTip"></div>'
+        : '';
+      this.bindRelicBar();
+      // 正在显示的触发提示不因重建而丢失（新圣物入包与触发撞在同一帧的情况）
+      if(this._relicTickT > 0 && this._relicTickLabel){ const tk2 = $('#relicTicker'); if(tk2){ tk2.textContent = this._relicTickLabel; tk2.classList.add('on'); } }
+      const bd = $('#dRelicBadge');
+      if(bd){ bd.textContent = ids.length; bd.classList.toggle('on', ids.length > 0); }
+      const rb2 = $('#dLibRelicBtn');
+      if(rb2) rb2.classList.toggle('has-relic', ids.length > 0);
+      // 圣物栏建好之前攒下的触发提示，现在补播
+      (this._relicQueue || []).forEach(q => this.relicFlash(q[0], q[1], -1));
+      this._relicQueue = [];
+    }
+    // 暂停/答题时弹层盖在圣物栏上：顺手收起悬停说明卡，避免它半透明残留在弹层后面
+    if((s.paused || s.over) && this._relicTipId) this.hideRelicTip(false);
+    // 计时类圣物：图标上的进度条（雷甲蓄能 / 血怒剩余时间）
+    const tn = this._relicNodes.relicThunderArmor;
+    if(tn && tn._fill) tn._fill.style.height = Math.round(Math.max(0, Math.min(1, 1 - (s.thunderCd || 0) / 8)) * 100) + '%';
+    const bn = this._relicNodes.relicBloodRage;
+    if(bn && bn._fill){
+      const on = (s.rageT || 0) > 0;
+      bn.classList.toggle('hot', on);
+      bn._fill.style.height = on ? Math.round(Math.max(0, Math.min(1, s.rageT / 5)) * 100) + '%' : '0%';
+    }
+    // 触发提示条：1.8 秒后自动淡出
+    if(this._relicTickT > 0){
+      this._relicTickT -= dt;
+      if(this._relicTickT <= 0){ const tk = $('#relicTicker'); if(tk) tk.classList.remove('on'); }
+    }
+    // 获得横幅：只在战斗进行时计时（暂停/答题时静止）
+    if(this._relicBanners && this._relicBanners.length){
+      if(!s.paused && !s.over) this._relicBanners.forEach(b => { b.t -= dt; });
+      this._relicBanners = this._relicBanners.filter(b => b.t > 0);
+      const bsig = this._relicBanners.map(b => b.id + b.src).join('|');
+      if(bsig !== this._relicBSig){
+        this._relicBSig = bsig;
+        const bn2 = $('#relicBanner');
+        if(bn2){
+          bn2.innerHTML = this._relicBanners.map(b => {
+            const r = relicDef(b.id);
+            return r ? `<div class="relic-note"><div class="rn-emoji">${r.emoji}</div><div><div class="rn-title">获得圣物 <b>${esc(r.name)}</b>${relicTagHtml(r)}<span class="rn-src">${esc(RELIC_SRC[b.src] || '圣物')}</span></div><div class="rn-desc">${esc(r.desc)}</div></div></div>` : '';
+          }).join('');
+          bn2.classList.toggle('on', this._relicBanners.length > 0);
+        }
+      }
+    }
+    // 悬停说明里的实时状态（约 8 次/秒刷新，比如血怒剩余秒数）
+    if(this._relicTipId){
+      this._relicTipT = (this._relicTipT || 0) - dt;
+      if(this._relicTipT <= 0){ this._relicTipT = 0.12; this.refreshRelicTip(false); }
+    }
+  },
+  bindRelicBar(){
+    const bar = $('#relicBar');
+    if(!bar) return;
+    $$('.relic-ico', bar).forEach(el => {
+      const id = el.dataset.rid;
+      el._fill = el.querySelector('.ri-fill');
+      this._relicNodes[id] = el;
+      el.onclick = () => { Sound.play('click'); openLibrary('relic'); };
+      if(!this.touchUI){
+        el.onmouseenter = () => this.showRelicTip(id);
+        el.onmouseleave = () => this.hideRelicTip(true);
+      }
+    });
+    const tip = $('#relicTip');
+    if(tip && !this.touchUI){
+      tip.onmouseenter = () => { if(this._relicTipTimer){ clearTimeout(this._relicTipTimer); this._relicTipTimer = 0; } };
+      tip.onmouseleave = () => this.hideRelicTip(false);
+    }
+  },
+  showRelicTip(id){
+    if(this._relicTipTimer){ clearTimeout(this._relicTipTimer); this._relicTipTimer = 0; }
+    this._relicTipId = id;
+    this._relicTipT = 0.12;
+    const tip = $('#relicTip');
+    if(!tip) return;
+    tip.classList.add('on');
+    this.refreshRelicTip(true);
+  },
+  hideRelicTip(delayed){
+    // 稍等一下再收：鼠标从图标挪到相邻图标/说明卡上时不闪断
+    if(this._relicTipTimer){ clearTimeout(this._relicTipTimer); this._relicTipTimer = 0; }
+    if(delayed){ this._relicTipTimer = setTimeout(() => this.hideRelicTip(false), 120); return; }
+    this._relicTipId = null;
+    const tip = $('#relicTip');
+    if(tip) tip.classList.remove('on');
+  },
+  refreshRelicTip(rebuild){
+    const tip = $('#relicTip'), r = this._relicTipId && relicDef(this._relicTipId);
+    if(!tip || !r) return;
+    const st = r.status ? (r.status(this.s) || {}) : {};
+    if(rebuild){
+      tip.innerHTML = `<div class="rt-head"><span class="rt-emoji">${r.emoji}</span><b>${esc(r.name)}</b>${relicTagHtml(r)}</div>
+        <div class="rt-desc">${esc(r.desc)}</div>
+        <div class="rt-status"></div>
+        <div class="rt-more">点击图标打开圣物图鉴（R）看详细机制</div>`;
+    }
+    const se = $('.rt-status', tip);
+    if(se){ se.textContent = st.text ? '▶ ' + st.text : ''; se.className = 'rt-status ' + (st.cls || ''); }
   },
   msg(text){
     const s = this.s;
@@ -5720,6 +6036,15 @@ const Dungeon = {
       ctx.shadowBlur = 0;
       ctx.globalAlpha = 1;
     }
+    // 血怒蛊狂暴：红色怒气光环（剩余时间越少越淡）
+    if((s.rageT || 0) > 0){
+      const ra = Math.min(1, s.rageT * 2.5) * (0.7 + Math.sin(nowSec * 14) * 0.3);
+      const rg = ctx.createRadialGradient(sx(p.x), sy(p.y), 10, sx(p.x), sy(p.y), 36);
+      rg.addColorStop(0, 'rgba(248,113,113,' + (0.55 * ra).toFixed(3) + ')');
+      rg.addColorStop(1, 'rgba(248,113,113,0)');
+      ctx.fillStyle = rg;
+      ctx.beginPath(); ctx.arc(sx(p.x), sy(p.y), 36, 0, Math.PI * 2); ctx.fill();
+    }
     if(!(s.invuln > 0 && Math.floor(s.invuln * 12) % 2 === 0)){
       if((s.dragonT || 0) > 0){
         // 太古剑龙：银白剑鳞龙躯 + 卡通龙首
@@ -6675,18 +7000,6 @@ const Dungeon = {
       ctx.font = 'bold 10px sans-serif';
       ctx.fillText(slot.key, x0 + bw2 / 2, sy0 - 8);
     });
-    // 圣物栏：左下角图标行
-    if(s.relics && s.relics.length){
-      const ry2 = D_H - 104;
-      ctx.fillStyle = 'rgba(10,13,28,.72)';
-      ctx.fillRect(8, ry2 - 4, s.relics.length * 26 + 10, 30);
-      ctx.strokeStyle = 'rgba(192,132,252,.5)';
-      ctx.strokeRect(8.5, ry2 - 3.5, s.relics.length * 26 + 9, 29);
-      s.relics.forEach((id, i) => {
-        const r = D_RELICS.find(x => x.id === id);
-        if(r) this.emoji(r.emoji, 26 + i * 26, ry2 + 10, 15);
-      });
-    }
   },
   drawEyes(ctx, px, py, off, lookX, lookY, scale = 1){
     ctx.fillStyle = '#fff';
@@ -6996,7 +7309,7 @@ window.addEventListener('keydown', e => {
     if(k.startsWith('arrow')) e.preventDefault();
   }
   // 功能键统一拦截默认行为：防止按 E 打开填空题时，同一按键的字符'e'落入刚聚焦的输入框
-  if(['e', 'q', 'f', 'c', 'b', 'k', 'l', 'p'].includes(k)) e.preventDefault();
+  if(['e', 'q', 'f', 'c', 'b', 'k', 'l', 'r', 'p'].includes(k)) e.preventDefault();
   if(k === 'e') Dungeon.interact();
   if(k === 'q') Dungeon.castSkill(0);
   if(k === 'f') Dungeon.castSkill(1);
@@ -7004,6 +7317,7 @@ window.addEventListener('keydown', e => {
   if(k === 'b') openLibrary('gu');
   if(k === 'k') openLibrary('skill');
   if(k === 'l') openLibrary('weapon');
+  if(k === 'r') openLibrary('relic');
   if(k === 'p') Dungeon.togglePause();
 });
 // 窗口失焦/切页时清空按键——keyup 事件丢失是"角色自己走"的头号来源
@@ -7265,6 +7579,32 @@ function openLibrary(kind){
           </div>
         </div>`;
       }).join('')}`;
+  } else if(kind === 'relic'){
+    title.textContent = '📕 圣物图鉴';
+    const held = run ? (run.relics || []) : [];
+    const cell = (r, owned) => {
+      const st = owned && r.status && run ? (r.status(run) || {}) : null;
+      return `<div class="lib-item relic-item ${owned ? 'owned' : 'locked'}">
+        <div class="relic-glyph">${r.emoji}</div>
+        <div style="flex:1;min-width:0">
+          <div class="lib-name">${r.name}${relicTagHtml(r)}${owned ? '<span class="lib-tag" style="color:var(--good)">✓ 已持有</span>' : '<span class="lib-tag" style="color:var(--dim)">未获得</span>'}</div>
+          <div class="ri-desc">${esc(r.desc)}</div>
+          <div class="ri-detail">${esc(r.detail)}</div>
+          ${st && st.text ? `<div class="ri-live ${st.cls || ''}">▶ ${esc(st.text)}</div>` : ''}
+        </div>
+      </div>`;
+    };
+    const rest = D_RELICS.filter(r => !held.includes(r.id));
+    body.innerHTML = `
+      <div class="lib-tip">圣物是<b>本局冒险内生效</b>的被动宝物：拿到就自动起效，不需要手动操作，冒险结束后清空。获取途径：击败尊者后<b>三选一</b> · 🏛️ <b>祭坛</b>献祭 · 🛒 <b>仙窍商店</b> · 永久强化「开局随机圣物」。${run
+        ? (document.body.classList.contains('touch') ? '战斗中点画面左上角的圣物图标，可随时回来看效果。' : '战斗中把鼠标移到左下角圣物图标上可随时查看，按 R 也能打开本图鉴。')
+        : '当前没有进行中的冒险——进入地牢后，这里会显示你持有的圣物和实时状态。'}</div>
+      <div class="cr-section-title">已持有 ${held.length} / ${D_RELICS.length}</div>
+      ${held.length
+        ? `<div class="relic-grid">${held.map(id => { const r = relicDef(id); return r ? cell(r, true) : ''; }).join('')}</div>`
+        : '<div class="lib-desc" style="padding:4px 2px 8px">（暂无圣物——去击败尊者、祭坛献祭或逛商店吧）</div>'}
+      <div class="cr-section-title">未获得（先认识一下，遇到了好做选择）</div>
+      <div class="relic-grid">${rest.map(r => cell(r, false)).join('')}</div>`;
   } else {
     title.textContent = '⚔️ 武器升级库';
     const cur = run ? run.weapon : null;
@@ -7299,10 +7639,16 @@ function openLibrary(kind){
 }
 function closeLibrary(){
   $('#libModal').classList.add('hidden');
-  // 局内由图鉴触发的自动暂停：关闭后回到暂停菜单（保持暂停，不惊醒怪物）
+  // 战斗中直接打开的图鉴（快捷键 / 顶栏 / 圣物栏）：关掉立刻接着打，不用再点一次"继续冒险"；
+  // 从暂停菜单里打开的图鉴不设 _libAutoPause，关闭后仍停在暂停菜单
   if(typeof Dungeon !== 'undefined' && Dungeon._libAutoPause){
     Dungeon._libAutoPause = false;
-    if(Dungeon.s && !Dungeon.s.over && !Dungeon.s.quizOpen) Dungeon.showPauseMenu();
+    const ds = Dungeon.s;
+    if(ds && !ds.over && !ds.quizOpen && !ds.shopOpen){
+      ds.paused = false;
+      const ov = $('#dOverlay');
+      if(ov) ov.classList.add('hidden');
+    }
   }
 }
 $('#libClose').onclick = closeLibrary;
