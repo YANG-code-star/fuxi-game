@@ -937,7 +937,8 @@ const Quiz = {
     const fire = (correct, display, extra = {}) => {
       if(fired) return;
       fired = true;
-      if(onAnswered) onAnswered(correct, display, extra);
+      // 答题后的回调出错，也不能让题目卡在"答了却没有继续按钮"的状态
+      if(onAnswered){ try{ onAnswered(correct, display, extra); }catch(err){ console.error('[地牢] onAnswered 出错', err); } }
       const ex = $('#qExplain', root);
       ex.classList.remove('hidden');
       ex.innerHTML = `
@@ -956,6 +957,9 @@ const Quiz = {
       single: this.renderSingle, judge: this.renderJudge, blank: this.renderBlank,
       match: this.renderMatch, essay: this.renderEssay
     };
+    // 供"脱离卡死"使用：题还没答却卡死时，按答错走正常结算（不能白跳一道题）
+    root.dataset.quiz = '1';
+    root._forceResolve = () => { fire(false, '', { forced: true }); const b = $('#btnNextQ', root); if(b) b.click(); };
     (dispatch[q.type] || this.renderSingle)(q, area, fire, ctx);
   },
 
@@ -1999,6 +2003,7 @@ const Dungeon = {
         <button class="btn ghost tb" id="dLibGuBtn" title="蛊虫库（B）"><span class="tb-i">🫧</span><span class="tb-t">蛊虫</span></button>
         <button class="btn ghost tb" id="dLibWeaponBtn" title="武器库（L）"><span class="tb-i">⚔️</span><span class="tb-t">武器</span></button>
         <button class="btn ghost tb" id="dFullBtn" title="切换浏览器全屏"><span class="tb-i">⛶</span><span class="tb-t">全屏</span></button>
+        <button class="btn ghost tb" id="dUnstuckBtn" title="脱离卡死（G）：角色动不了 / 画面卡住时用"><span class="tb-i">🆘</span><span class="tb-t">脱困</span></button>
         <button class="btn ghost tb" id="dPauseBtn" title="暂停（P）"><span class="tb-i">⏸</span><span class="tb-t">暂停</span></button>
       </div>
       <div class="d-canvas-wrap panel">
@@ -2028,6 +2033,7 @@ const Dungeon = {
       renderDSelect();
     };
     $('#dPauseBtn').onclick = () => this.togglePause();
+    $('#dUnstuckBtn').onclick = () => { Sound.play('click'); this.unstuck(); };
     $('#dLibSkillBtn').onclick = () => { Sound.play('click'); openLibrary('skill'); };
     $('#dLibGuBtn').onclick = () => { Sound.play('click'); openLibrary('gu'); };
     $('#dLibWeaponBtn').onclick = () => { Sound.play('click'); openLibrary('weapon'); };
@@ -2063,61 +2069,79 @@ const Dungeon = {
       }
     }
   },
-  /* 触屏：虚拟摇杆 + 功能按钮（仅触摸设备显示） */
+  /* 触屏：虚拟摇杆 + 功能按钮（仅触摸设备显示）。
+   * 监听统一挂在 document 上（捕获阶段），不绑在摇杆/按钮节点本身——地牢界面每次重建都会换掉这些节点，
+   * 绑在节点上的监听会跟着失效；挂在外层则永远有效，也不会被别的浮层"抢走"触摸。
+   * 摇杆按手指 identifier 跟踪：另一根手指点进摇杆区、或先松开别的手指，都不会打乱它 */
   bindTouchControls(){
     const isTouch = window.matchMedia('(pointer: coarse)').matches || 'ontouchstart' in window;
     if(isTouch) document.body.classList.add('touch');
     this.touchUI = document.body.classList.contains('touch');
     this.fitCanvas();   // 触屏标记刚确定：按手机口径重算一次画布（buildScreen 里首次 fitCanvas 早于这里）
-    const zone = document.querySelector('#joyZone');
-    if(!zone || zone._bound) return;
-    zone._bound = true;
-    let cx = 0, cy = 0;
-    const stick = document.querySelector('#joyStick'), base = document.querySelector('#joyBase');
+    const hint = document.querySelector('#battleHint');
+    if(hint && isTouch) hint.innerHTML = '📱 左下摇杆移动 · 右侧按钮互动/技能 · 自动瞄准开火 · 顶部可查图鉴/暂停 · 卡住了点 🆘 脱困';
+    if(this._touchDelegated) return;
+    this._touchDelegated = true;
+    this._joy = { id: null, cx: 0, cy: 0 };
+    const joyEls = () => ({ stick: document.querySelector('#joyStick'), base: document.querySelector('#joyBase') });
     const setVec = (tx, ty) => {
-      const dx = tx - cx, dy = ty - cy;
+      const j = this._joy, { stick } = joyEls();
+      const dx = tx - j.cx, dy = ty - j.cy;
       const d = Math.hypot(dx, dy);
       const R = 42;
       const cl = Math.min(1, d / R);
       const nx = d ? dx / d : 0, ny = d ? dy / d : 0;
       this.touchVec = { x: nx * cl, y: ny * cl };
-      stick.style.transform = `translate(${nx * Math.min(d, R)}px, ${ny * Math.min(d, R)}px)`;
+      if(stick) stick.style.transform = `translate(${nx * Math.min(d, R)}px, ${ny * Math.min(d, R)}px)`;
     };
-    zone.addEventListener('touchstart', e => {
-      e.preventDefault();
+    // 这次触摸落在摇杆区的屏幕范围内，且不是点在按钮/弹层/圣物栏上 → 交给摇杆
+    const inJoyZone = e => {
+      const zone = document.querySelector('#joyZone');
+      if(!zone) return false;
+      const rc = zone.getBoundingClientRect();
+      if(rc.width <= 0 || rc.height <= 0) return false;
       const t = e.changedTouches[0];
-      cx = t.clientX; cy = t.clientY;
-      if(base){ base.style.left = (cx - 52) + 'px'; base.style.top = (cy - 52) + 'px'; base.style.opacity = 0.85; }
-      setVec(cx, cy);
-    }, { passive: false });
-    zone.addEventListener('touchmove', e => {
-      e.preventDefault();
-      const t = e.changedTouches[0];
-      setVec(t.clientX, t.clientY);
-    }, { passive: false });
-    const end = e => {
-      this.touchVec = { x: 0, y: 0 };
-      if(stick) stick.style.transform = 'translate(0,0)';
-      if(base) base.style.opacity = 0.35;
+      if(t.clientX < rc.left || t.clientX > rc.right || t.clientY < rc.top || t.clientY > rc.bottom) return false;
+      return !(e.target && e.target.closest && e.target.closest('button, a, input, textarea, select, .d-overlay, #libModal, #relicBar'));
     };
-    zone.addEventListener('touchend', end);
-    zone.addEventListener('touchcancel', end);
-    // 功能按钮
-    $$('#touchBtns .tbtn').forEach(b => {
-      b.addEventListener('touchstart', e => {
+    const touchWith = (list, id) => Array.from(list).find(x => x.identifier === id);
+    document.addEventListener('touchstart', e => {
+      const btn = e.target && e.target.closest && e.target.closest('#touchBtns .tbtn');
+      if(btn){
+        // 功能按钮：互动 / Q / F / 蛊虫
         e.preventDefault();
-        const act = b.dataset.act;
+        const act = btn.dataset.act;
         if(act === 'interact') this.interact();
         else if(act === 'q') this.castSkill(0);
         else if(act === 'f') this.castSkill(1);
         else if(act === 'c') this.castGu();
-      }, { passive: false });
-    });
-    // 触屏提示文案替换
-    const hint = document.querySelector('#battleHint');
-    if(hint && isTouch) hint.innerHTML = '📱 左下摇杆移动 · 右侧按钮互动/技能 · 自动瞄准开火 · 顶部可查图鉴/暂停';
-    // 横屏引导关闭
+        return;
+      }
+      if(this._joy.id === null && inJoyZone(e)){
+        e.preventDefault();
+        const t = e.changedTouches[0], { base } = joyEls();
+        this._joy.id = t.identifier;
+        this._joy.cx = t.clientX; this._joy.cy = t.clientY;
+        if(base){ base.style.left = (t.clientX - 52) + 'px'; base.style.top = (t.clientY - 52) + 'px'; base.style.opacity = 0.85; }
+        setVec(t.clientX, t.clientY);
+      }
+    }, { capture: true, passive: false });
+    document.addEventListener('touchmove', e => {
+      if(this._joy.id === null) return;
+      const t = touchWith(e.changedTouches, this._joy.id);
+      if(!t) return;    // 别的手指在动：与摇杆无关
+      e.preventDefault();
+      setVec(t.clientX, t.clientY);
+    }, { capture: true, passive: false });
+    const end = e => {
+      if(this._joy.id === null) return;
+      if(!touchWith(e.changedTouches, this._joy.id)) return;   // 松开的不是摇杆那根手指
+      this.joyRelease();
+    };
+    document.addEventListener('touchend', end, { capture: true });
+    document.addEventListener('touchcancel', end, { capture: true });
   },
+
 
   /* 画布按窗口自适应放大：CSS 尺寸取「宽度/高度都能放下」的最大值，并按比例提升分辨率保证清晰 */
   fitCanvas(){
@@ -2164,7 +2188,10 @@ const Dungeon = {
     const loop = t => {
       const s = this.s;
       if(!s){ return; }
-      const dt = Math.min(0.05, (t - this.lastT) / 1000);
+      this._lastFrameT = performance.now();   // 心跳：ensureLoop() 据此判断主循环还在不在跑
+      const dt = Math.max(0, Math.min(0.05, (t - this.lastT) / 1000));   // 上限防切回前台瞬移；下限防个别浏览器时间戳倒退（倒退会让所有计时器反向走）
+      // 孤儿暂停自愈：停在暂停、却没有任何弹层/商店/图鉴撑着（弹层被意外关掉等）→ 直接继续，否则画面定格像卡死
+      if(s.paused && !s.quizOpen && !s.shopOpen && !s.over && !this.overlayShown() && !this.libShown()) s.paused = false;
       this.lastT = t;
       try{
         if(!s.paused && !s.over) this.update(dt);
@@ -3768,7 +3795,8 @@ const Dungeon = {
     const p = s.player;
     const ang = this.aimAngle();
     let dist = 300;
-    while(dist > 20 && !this.walkable(p.x + Math.cos(ang) * dist, p.y + Math.sin(ang) * dist)) dist -= 15;
+    // 落点按"整个人站得下"来验（以前只验中心点，半个身子可能留在墙里 → 永远动不了）
+    while(dist > 20 && this.circleBlocked(p.x + Math.cos(ang) * dist, p.y + Math.sin(ang) * dist, p.r)) dist -= 5;
     const nx = p.x + Math.cos(ang) * dist, ny = p.y + Math.sin(ang) * dist;
     const dmg = Math.round(25 * (1 + 0.15 * (s.buffs.dmg || 0)) * (this._guMult || 1));
     // 路径剑气：点到瞬移线段距离 < 怪半径+40
@@ -4162,6 +4190,8 @@ const Dungeon = {
     const v = (s.playerLockT || 0) > 0 ? { x: 0, y: 0 } : this.moveVec();
     const sp = 170 * (1 + 0.06 * Save.data.dungeon.upgrades.speed) * (1 + 0.08 * (s.buffs.spd || 0)) * ((s.nianT || 0) > 0 ? 1.2 : 1) * ((s.fuyunT || 0) > 0 ? 1.1 : 1) * (hasRelic('relicWind') ? 1.15 : 1);
     const p = s.player;
+    // 卡墙自愈：身体嵌在墙里（或坐标异常）时，往哪个方向走都会被判碰撞——每帧查一次，发现就就近挪回合法站位
+    if(!isFinite(p.x) || !isFinite(p.y) || this.circleBlocked(p.x, p.y, p.r)) this.settlePlayer();
     const nx = p.x + v.x * sp * dt;
     if(!this.circleBlocked(nx, p.y, p.r)) p.x = nx;
     const ny = p.y + v.y * sp * dt;
@@ -4193,6 +4223,7 @@ const Dungeon = {
     s.net = Math.max(0, (s.net || 0) - dt);
     s.shakeT = Math.max(0, s.shakeT - dt);
     s.msgT = Math.max(0, s.msgT - dt);
+    s.unstuckCd = Math.max(0, (s.unstuckCd || 0) - dt);   // 🆘 脱离卡死冷却
     if(s.wall){ s.wall.t -= dt; if(s.wall.t <= 0) s.wall = null; }
     // 福运加持：冷却恢复加速×1.5
     const cdRate = (s.fuyunT || 0) > 0 ? 1.5 : 1;
@@ -4612,6 +4643,141 @@ const Dungeon = {
     s.camX = Math.max(0, Math.min(D_WORLD_W - D_W, p.x - D_W / 2));
     s.camY = Math.max(0, Math.min(D_WORLD_H - D_H, p.y - D_H / 2));
   },
+  /* ===================== 脱离卡死 =====================
+   * 手机上"打着打着卡住"的兜底。几类卡死原因各有自动自愈，🆘 按钮（顶栏 / 暂停菜单 / 电脑 G 键）再统一兜一遍：
+   *  ① 身体嵌进墙里（剑遁落点 / BOSS 拉拽等）→ 每帧 settlePlayer 自动挪回合法站位
+   *  ② 摇杆监听失效 → 监听挂在 document 上不会失效；🆘 里还会重置摇杆与按键状态
+   *  ③ 弹层被意外关掉却还停在暂停 → 主循环自动解除；🆘 里也会清
+   *  ④ 主循环停摆 → 回到前台时 ensureLoop 自动拉起；🆘 里也会查
+   *  ⑤ 特效堆积拖慢 → 🆘 里精简 */
+  /* 以 (x,y) 为圆心向外一圈圈找最近的合法站位；找不到返回 null */
+  nearestFree(x, y, r){
+    for(let rad = 2; rad <= 70; rad += 2){
+      const n = 12 + rad;
+      for(let i = 0; i < n; i++){
+        const a = i / n * Math.PI * 2;
+        const tx = x + Math.cos(a) * rad, ty = y + Math.sin(a) * rad;
+        if(!this.circleBlocked(tx, ty, r)) return { x: tx, y: ty };
+      }
+    }
+    return null;
+  },
+  /* 安全落点：玩家所在房间（走廊里取最近房间）的中心；中心站不下就在附近找空位 */
+  safeSpot(){
+    const s = this.s, p = s.player;
+    if(!s.rooms || !s.rooms.length) return { x: p.x, y: p.y };
+    let ri = this.roomOf(p.x, p.y);
+    if(ri < 0 || ri >= s.rooms.length){
+      ri = s.startRoom;
+      let bd = Infinity;
+      s.rooms.forEach((r, i) => { const c = this.roomCenter(i); const d = Math.hypot(c.x - p.x, c.y - p.y); if(d < bd){ bd = d; ri = i; } });
+    }
+    const c = this.roomCenter(ri);
+    return this.circleBlocked(c.x, c.y, p.r) ? (this.freeSpotNear(c.x, c.y, p.r) || this.nearestFree(c.x, c.y, p.r) || this.roomCenter(s.startRoom)) : c;
+  },
+  /* 卡墙自愈：就近挪到合法站位；周围全是墙就回房间中心 */
+  settlePlayer(){
+    const s = this.s, p = s.player;
+    const spot = this.nearestFree(p.x, p.y, p.r) || this.safeSpot();
+    p.x = spot.x; p.y = spot.y;
+  },
+  /* 松开摇杆 / 重置摇杆：不再跟踪手指，向量归零，摇杆头回中 */
+  joyRelease(){
+    if(this._joy) this._joy.id = null;
+    this.touchVec = { x: 0, y: 0 };
+    const stick = $('#joyStick'), base = $('#joyBase');
+    if(stick) stick.style.transform = 'translate(0,0)';
+    if(base) base.style.opacity = 0.35;
+  },
+  /* 重置输入：清空键盘按键与摇杆状态（松键/松手事件丢失时用） */
+  resetInput(){
+    this.keys = {};
+    this.joyRelease();
+  },
+  /* 主循环守护：页面可见、地牢进行中，却超过 0.8 秒没跑过一帧 → 认为循环已停，重新拉起 */
+  ensureLoop(){
+    const s = this.s;
+    if(!s || s.over) return false;
+    if($('#screen-dungeon').classList.contains('hidden')) return false;
+    if(performance.now() - (this._lastFrameT || 0) <= 800) return false;
+    this.stopLoop();
+    this.startLoop();
+    return true;
+  },
+  overlayShown(){
+    const ov = $('#dOverlay');
+    return !!(ov && !ov.classList.contains('hidden') && getComputedStyle(ov).display !== 'none');
+  },
+  libShown(){
+    const lib = $('#libModal');
+    return !!(lib && !lib.classList.contains('hidden'));
+  },
+  /* 🆘 脱离卡死。不伤害任何怪物，也不能用来跳题：答题/三选一进行中要 4 秒内连按两次，
+   * 没答的题按"答错"走正常结算。30 秒冷却（防得当位移技能用） */
+  unstuck(){
+    const s = this.s;
+    if(!s || s.over) return;
+    if(this.libShown()){ this.msg('📕 先关闭图鉴再脱离卡死'); return; }
+    if((s.unstuckCd || 0) > 0){ this.msg('🆘 脱困冷却中，' + Math.ceil(s.unstuckCd) + ' 秒后可用'); return; }
+    this.resetInput();
+    const ov = $('#dOverlay'), card = $('#dOverlayCard');
+    if(this.overlayShown()){
+      if($('#dResume')){
+        // 暂停菜单：关掉，继续下面的救援
+        card.innerHTML = '';
+        ov.classList.add('hidden');
+      } else {
+        const next = $('#btnNextQ');
+        if(next){ Sound.play('click'); next.click(); return; }      // 题目已答完：相当于点"继续"，走正常结算
+        const now = performance.now(), sig = card.querySelector('[data-quiz]') || card.firstElementChild;
+        // 第二次必须落在同一个弹层上才算确认（在上一个弹层里按过一次，不算数）
+        if(now - (this._unstuckNag || 0) > 4000 || this._unstuckNagEl !== sig){
+          this._unstuckNag = now; this._unstuckNagEl = sig;
+          this.msg('🆘 当前是答题/选择界面，先完成它；确实卡死了就 4 秒内再点一次（没答的题按答错算）');
+          return;
+        }
+        this._unstuckNag = 0;
+        const qr = card.querySelector('[data-quiz]');
+        if(qr && qr._forceResolve){ qr._forceResolve(); return; }   // 按答错走正常结算
+        card.innerHTML = '';                                         // 三选一 / 商店等：直接关掉
+        ov.classList.add('hidden');
+      }
+    }
+    this.ensureLoop();
+    s.quizOpen = false; s.shopOpen = false; s.paused = false;
+    // 挪到本房间中心的空位：身体卡在墙里、坐标异常、被怪堆埋住一并解决
+    const p = s.player, ox = p.x, oy = p.y;
+    const spot = this.safeSpot();
+    p.x = spot.x; p.y = spot.y;
+    // 震开贴身的普通怪、清掉脚下的敌弹、短暂无敌：落地就能接着打
+    for(const m of s.monsters){
+      if((m.charmT || 0) > 0 || m.type === 'boss' || m.type === 'miniboss') continue;
+      const d = Math.hypot(m.x - p.x, m.y - p.y) || 1;
+      if(d < 130){
+        // 往外推到 150px 处；那个位置是墙就逐步少推一点（小房间推不远）
+        const ux = (m.x - p.x) / d, uy = (m.y - p.y) / d;
+        for(let want = 150; want > d + 20; want -= 15){
+          const kx = p.x + ux * want, ky = p.y + uy * want;
+          if(!this.circleBlocked(kx, ky, m.r)){ m.x = kx; m.y = ky; break; }
+        }
+      }
+    }
+    s.eBullets = s.eBullets.filter(b => Math.hypot(b.x - p.x, b.y - p.y) > 170);
+    s.eBombs = s.eBombs.filter(b => Math.hypot(b.tx - p.x, b.ty - p.y) > 110);
+    s.invuln = Math.max(s.invuln, 1.5);
+    s.playerLockT = 0;
+    s.soulPull = null;
+    // 特效 / 飘字堆积会拖慢手机：只留最近的一批
+    if(s.effects.length > 60) s.effects = s.effects.slice(-60);
+    if(s.floats.length > 30) s.floats = s.floats.slice(-30);
+    s.unstuckCd = 30;
+    this.addEffect('ring', ox, oy, { r0: 10, r1: 70, color: '#67e8f9', dur: 0.4 });
+    this.addEffect('ring', p.x, p.y, { r0: 20, r1: 170, color: '#67e8f9', dur: 0.5 });
+    Sound.play('crit');
+    const moved = Math.hypot(p.x - ox, p.y - oy) > 4;
+    this.msg(moved ? '🆘 已脱离卡死！回到房间中心，贴身的怪物被震开（1.5 秒无敌）' : '🆘 操作与画面状态已重置，可以接着打了（1.5 秒无敌）');
+  },
+
   moveVec(){
     const k = this.keys;
     // 兜底：keyup 丢失（弹窗阻塞/极端情况）的按键 5 秒后自动释放
@@ -4931,8 +5097,10 @@ const Dungeon = {
         const d2 = Math.hypot(sm.x - p.x, sm.y - p.y) || 1;
         if(d2 > 40){
           const pull = 150 * dt;
-          p.x += (sm.x - p.x) / d2 * pull;
-          p.y += (sm.y - p.y) / d2 * pull;
+          // 带碰撞地拉：逐轴检查，撞墙就停（以前直接改坐标，会把玩家拽进墙里 → 永远动不了）
+          const ux = (sm.x - p.x) / d2 * pull, uy = (sm.y - p.y) / d2 * pull;
+          if(!this.circleBlocked(p.x + ux, p.y, p.r)) p.x += ux;
+          if(!this.circleBlocked(p.x, p.y + uy, p.r)) p.y += uy;
         }
         if(spP.tick <= 0){
           spP.tick = 0.4;
@@ -5378,6 +5546,7 @@ const Dungeon = {
         <button class="btn ghost" id="dGuPanel">🫧 蛊虫</button>
         <button class="btn ghost" id="dLibWeapon">⚔️ 武器库</button>
         <button class="btn ghost" id="dLibRelic">📕 圣物图鉴</button>
+        <button class="btn ghost" id="dUnstuck">🆘 脱离卡死并继续</button>
       </div>`;
     $('#dResume').onclick = () => this.togglePause();
     $('#dCashOut').onclick = () => {
@@ -5391,6 +5560,7 @@ const Dungeon = {
     $('#dGuPanel').onclick = () => { Sound.play('click'); openLibrary('gu'); };
     $('#dLibWeapon').onclick = () => { Sound.play('click'); openLibrary('weapon'); };
     $('#dLibRelic').onclick = () => { Sound.play('click'); openLibrary('relic'); };
+    $('#dUnstuck').onclick = () => { Sound.play('click'); this.unstuck(); };
   },
   /* ---------- 圣物可视化 ----------
    * 圣物栏是 DOM（不是画布）：电脑端鼠标悬停出说明卡、点击开图鉴；手机端在画面左上角、点击开图鉴。
@@ -7926,6 +8096,7 @@ window.addEventListener('keydown', e => {
   // 弹层（答题/图鉴/暂停）打开时不记录移动键，防止松键事件丢失导致方向残留
   if(s.quizOpen || s.paused || !$('#libModal').classList.contains('hidden')){
     if(k === 'p' && !s.quizOpen) Dungeon.togglePause();
+    if(k === 'g'){ e.preventDefault(); Dungeon.unstuck(); }   // 暂停中也能脱离卡死
     return;
   }
   if(['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].includes(k)){
@@ -7933,7 +8104,7 @@ window.addEventListener('keydown', e => {
     if(k.startsWith('arrow')) e.preventDefault();
   }
   // 功能键统一拦截默认行为：防止按 E 打开填空题时，同一按键的字符'e'落入刚聚焦的输入框
-  if(['e', 'q', 'f', 'c', 'b', 'k', 'l', 'r', 'p'].includes(k)) e.preventDefault();
+  if(['e', 'q', 'f', 'c', 'b', 'k', 'l', 'r', 'p', 'g'].includes(k)) e.preventDefault();
   if(k === 'e') Dungeon.interact();
   if(k === 'q') Dungeon.castSkill(0);
   if(k === 'f') Dungeon.castSkill(1);
@@ -7943,6 +8114,7 @@ window.addEventListener('keydown', e => {
   if(k === 'l') openLibrary('weapon');
   if(k === 'r') openLibrary('relic');
   if(k === 'p') Dungeon.togglePause();
+  if(k === 'g') Dungeon.unstuck();   // 脱离卡死
 });
 // 窗口失焦/切页时清空按键——keyup 事件丢失是"角色自己走"的头号来源
 window.addEventListener('blur', () => { Dungeon.keys = {}; });
@@ -7952,7 +8124,15 @@ document.addEventListener('touchstart', function unlockAudio(){
   document.body.classList.add('touch');
   document.removeEventListener('touchstart', unlockAudio);
 }, { once: false, passive: true });
-document.addEventListener('visibilitychange', () => { if(document.hidden) Dungeon.keys = {}; });
+document.addEventListener('visibilitychange', () => {
+  if(document.hidden){
+    // 切后台时松手事件可能收不到：清掉按键和摇杆向量，免得回来后角色自己走
+    Dungeon.keys = {};
+    if(Dungeon.joyRelease) Dungeon.joyRelease();
+  } else {
+    setTimeout(() => Dungeon.ensureLoop(), 700);   // 回到前台：主循环若已停摆则重新拉起
+  }
+});
 window.addEventListener('keyup', e => {
   delete Dungeon.keys[e.key.toLowerCase()];
 });
