@@ -1,11 +1,11 @@
-/* 概率论与数理统计 —— 基于真实课件（《概率论与数理统计》第1~5章）的完整题库
+/* 概率论 —— 基于真实课件（《概率论与数理统计》第1~5章）的完整题库
  * 题目来源：课件例题改编（tag=课件例题）+ 同考点变式（tag=变式训练）+ 概念辨析（tag=概念/易混）
  * 全部题目配有详细解析
  */
 window.ReviewRPG = window.ReviewRPG || { courses: [] };
 window.ReviewRPG.courses.push({
   id: 'probability',
-  name: '概率论与数理统计',
+  name: '概率论',
   emoji: '🎲',
   hue: 265,
   desc: '随机事件 · 随机变量分布 · 数字特征 · 极限定理',
