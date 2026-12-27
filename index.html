@@ -359,6 +359,17 @@ body::after{
 .shop-row b{ font-size:14px; }
 .shop-row .dim{ font-size:12px; }
 .shop-buy{ font-size:13px; padding:7px 14px; min-width:86px; }
+/* 永久强化面板：分组标题 / 效果说明 / 境界横幅 */
+.shop-info{ flex:1; min-width:0; }
+.shop-desc{ font-size:12px; color:var(--dim); margin-top:3px; line-height:1.55; }
+.shop-cat{ display:flex; align-items:center; gap:8px; margin:16px 0 2px; font-weight:800; font-size:13.5px; color:var(--acc); }
+.realm-box + .shop-cat{ margin-top:12px; }
+.shop-buy.poor{ opacity:.5; }
+.realm-box{ display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap; margin-top:12px; padding:12px 16px; border-radius:10px;
+  border:1px solid rgba(251,191,36,.45); background:linear-gradient(90deg, rgba(251,191,36,.16), rgba(251,191,36,.03)); }
+.realm-box > div:first-child{ flex:1; min-width:220px; }   /* 文字占满剩余宽度，按钮靠右 */
+.realm-name{ font-size:17px; font-weight:900; color:#fde68a; }
+.realm-sub{ font-size:12px; color:var(--dim); margin-top:3px; line-height:1.55; }
 /* 战斗画布 */
 .d-topbar{ display:flex; align-items:center; gap:10px; padding:4px 0 10px; flex-wrap:wrap; }
 .d-title{ flex:1; font-size:17px; font-weight:900; text-shadow:0 0 14px hsl(var(--hue) 90% 60% / .4); }
@@ -648,11 +659,11 @@ const Save = {
     if(typeof this.data.sound !== 'boolean') this.data.sound = true;
     if(!this.data.courses || typeof this.data.courses !== 'object') this.data.courses = {};
     if(!this.data.dungeon || typeof this.data.dungeon !== 'object'){
-      this.data.dungeon = { coins:0, upgrades:{ hp:0, speed:0, weapon:0, revive:0, startrelic:0, gdam:0 }, bestFloor:0, runs:0, kills:0 };
+      this.data.dungeon = { coins:0, upgrades: shopDefaults(), bestFloor:0, runs:0, kills:0 };
     }
     if(this.data.dungeon.activeRun === undefined) this.data.dungeon.activeRun = null;   // 进行中的冒险存档
     if(!this.data.dungeon.upgrades || typeof this.data.dungeon.upgrades !== 'object') this.data.dungeon.upgrades = {};
-    this.data.dungeon.upgrades = Object.assign({ hp:0, speed:0, weapon:0, revive:0, startrelic:0, gdam:0 }, this.data.dungeon.upgrades);
+    this.data.dungeon.upgrades = Object.assign(shopDefaults(), this.data.dungeon.upgrades);   // 按强化表自动补齐新条目（旧存档兼容）
 
     if(!Array.isArray(this.data.dungeon.gus)) this.data.dungeon.gus = [];
     if(typeof this.data.dungeon.guActive !== 'string') this.data.dungeon.guActive = null;
@@ -1780,14 +1791,87 @@ const GU_USES = rank => ({ 6: 3, 7: 4, 8: 5, 9: 6 }[rank] || 3);       // 满喂
 const GU_FEEDMAX = rank => (rank - 3) * 2;                            // 喂养度上限（半格）
 const GU_HEAL = rank => Math.ceil(GU_FEEDMAX(rank) / (rank - 5));     // 每次喂养恢复半格
 const guRankOf = id => { const g = D_GU.find(x => x.id === id); return g ? g.rank : 6; };
+/* ---------- 永久强化（地牢选择页用金币购买，对所有地牢永久生效） ----------
+ * cat：分组（atk 攻击 / def 生存 / aux 辅助 / eco 经济）；realm:true = 蛊师境界，面板顶部单独渲染
+ * per：每级效果；cur(lv)：升到 lv 级时的累计效果（面板显示"当前 → 下一级"）
+ * cost(l)：从 l 级升到 l+1 级的花费。旧条目在原上限以内的价格保持不变，新开的等级价格递增
+ * 局内读等级一律用 upLv(id)（带缺省防御；按需实时读取，不需要进存档） */
+const REALM_COST = [2000, 4000, 8000, 16000, 30000, 55000, 100000, 180000, 400000];
+const REALM_MAX = 9;                                   // 一转~五转蛊师，六转~八转蛊仙，九转 = 尊者
+const REALM_NUM = ['零', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
+const realmTitle = l => !l ? '凡人' : (l >= REALM_MAX ? '九转·尊者' : REALM_NUM[l] + '转' + (l <= 5 ? '蛊师' : '蛊仙'));
+const realmPer = l => `生命 +${10 * l} · 伤害 +${4 * l}% · 移速 +${2 * l}% · 减伤 +${2 * l}%`;
+const upLv = id => { const u = Save.data && Save.data.dungeon && Save.data.dungeon.upgrades; return (u && u[id]) || 0; };
+const shopDefaults = () => { const o = {}; D_SHOP.forEach(i => { o[i.id] = 0; }); return o; };
+const D_SHOP_CATS = [['atk', '⚔️ 攻击'], ['def', '🛡️ 生存'], ['aux', '💠 辅助'], ['eco', '💰 经济']];
 const D_SHOP = [
-  { id: 'hp',     name: '生命上限 +10',      max: 5, cost: l => 40 + l * 20 },
-  { id: 'speed',  name: '移动速度 +6%',      max: 4, cost: l => 35 + l * 25 },
-  { id: 'weapon', name: '开局武器阶级 +1',   max: 2, cost: l => 120 + l * 80 },
-  { id: 'revive',    name: '答题复活次数 +1',   max: 1, cost: () => 300 },
-  { id: 'startrelic',name: '开局随机圣物',      max: 2, cost: l => 200 + (l || 0) * 200 },
-  { id: 'gdam',      name: '全局伤害 +5%',      max: 3, cost: l => 150 + (l || 0) * 100 }
+  // ⚔️ 攻击
+  { id: 'gdam', cat: 'atk', name: '全局伤害', per: '武器、杀招、召唤物的伤害 +5%/级', max: 8,
+    cost: l => l < 3 ? 150 + l * 100 : [800, 1440, 2590, 4670, 8400][l - 3], cur: l => l ? `伤害 +${5 * l}%` : '' },
+  { id: 'firerate', cat: 'atk', name: '攻速强化', per: '射击速度 +5%/级', max: 6,
+    cost: l => [300, 480, 770, 1230, 1970, 3150][l], cur: l => l ? `射速 +${5 * l}%` : '' },
+  { id: 'crit', cat: 'atk', name: '暴击率', per: '暴击率 +3%/级（基础 15%）', max: 5,
+    cost: l => [400, 680, 1160, 1970, 3340][l], cur: l => l ? `暴击率 ${15 + 3 * l}%` : '' },
+  { id: 'critdmg', cat: 'atk', name: '暴击伤害', per: '暴击倍率 +0.1/级（基础 1.7 倍）', max: 5,
+    cost: l => [350, 600, 1010, 1720, 2920][l], cur: l => l ? `暴击 ×${(1.7 + 0.1 * l).toFixed(1)}` : '' },
+  { id: 'proj', cat: 'atk', name: '弹丸 +1', per: '每次开火多发射一颗弹丸', max: 1,
+    cost: () => 25000, cur: l => l ? '弹丸 +1' : '' },
+  { id: 'combo', cat: 'atk', name: '连杀强化', per: '连杀计时 +0.5 秒、连杀伤害加成 +5%/级', max: 3,
+    cost: l => [600, 2400, 9600][l], cur: l => l ? `连杀 ${(3 + 0.5 * l).toFixed(1)} 秒 · 加成 +${5 * l}%` : '' },
+  // 🛡️ 生存
+  { id: 'hp', cat: 'def', name: '生命上限', per: '最大生命 +10/级', max: 12,
+    cost: l => l < 5 ? 40 + l * 20 : [200, 300, 450, 680, 1010, 1520, 2280][l - 5], cur: l => l ? `生命 +${10 * l}` : '' },
+  { id: 'armor', cat: 'def', name: '减伤', per: '受到的伤害 -4%/级', max: 5,
+    cost: l => [500, 900, 1620, 2920, 5250][l], cur: l => l ? `减伤 ${4 * l}%` : '' },
+  { id: 'regenp', cat: 'def', name: '生命回复', per: '每 2 秒回复 1 点生命/级', max: 4,
+    cost: l => [250, 430, 720, 1230][l], cur: l => l ? `每 2 秒 +${l}` : '' },
+  { id: 'shieldp', cat: 'def', name: '开局护盾', per: '每层开始时获得生命上限 8%/级的护盾', max: 5,
+    cost: l => [450, 770, 1300, 2210, 3760][l], cur: l => l ? `护盾 = 生命上限的 ${8 * l}%` : '' },
+  { id: 'revive', cat: 'def', name: '答题复活', per: '死亡答题答错时，消耗 1 次机会换一道题重答', max: 3,
+    cost: l => [300, 1500, 5000][l], cur: l => l ? `${l} 次换题机会` : '' },
+  // 💠 辅助
+  { id: 'speed', cat: 'aux', name: '移动速度', per: '移动速度 +6%/级', max: 6,
+    cost: l => l < 4 ? 35 + l * 25 : [500, 1500][l - 4], cur: l => l ? `移速 +${6 * l}%` : '' },
+  { id: 'cdr', cat: 'aux', name: '冷却缩减', per: '杀招冷却恢复速度 +5%/级', max: 5,
+    cost: l => [400, 680, 1160, 1970, 3340][l], cur: l => l ? `冷却恢复 +${5 * l}%` : '' },
+  { id: 'magnet', cat: 'aux', name: '拾取范围', per: '金币 / 经验球的吸取范围 +20%/级', max: 3,
+    cost: l => [150, 500, 1500][l], cur: l => l ? `范围 +${20 * l}%` : '' },
+  { id: 'weapon', cat: 'aux', name: '开局武器阶级', per: '开局武器 +1 阶', max: 4,
+    cost: l => l < 2 ? 120 + l * 80 : [2000, 6000][l - 2], cur: l => l ? `开局 T${l + 1}` : '' },
+  { id: 'startrelic', cat: 'aux', name: '开局随机圣物', per: '开局额外获得 1 件随机圣物', max: 3,
+    cost: l => l < 2 ? 200 + l * 200 : [3000][l - 2], cur: l => l ? `开局 ${l} 件圣物` : '' },
+  { id: 'luck', cat: 'aux', name: '气运护身', per: '每层 N 次：答错宝箱 / 铁匠铺 / 传承碑 / 蛊巢 / 灵草圃的题不受额外惩罚（题目照常进错题本）', max: 2,
+    cost: l => [800, 4000][l], cur: l => l ? `每层 ${l} 次` : '' },
+  { id: 'healq', cat: 'aux', name: '知识回血', per: '每答对一道题回复 2 点生命/级', max: 3,
+    cost: l => [300, 1000, 3000][l], cur: l => l ? `每题 +${2 * l}` : '' },
+  // 💰 经济
+  { id: 'coin', cat: 'eco', name: '金币加成', per: '局末入账的金币 +10%/级', max: 5,
+    cost: l => [600, 1020, 1730, 2950, 5010][l], cur: l => l ? `入账 +${10 * l}%` : '' },
+  { id: 'xp', cat: 'eco', name: '经验加成', per: '击杀经验 +8%/级（局内升级更快）', max: 5,
+    cost: l => [300, 510, 870, 1470, 2510][l], cur: l => l ? `经验 +${8 * l}%` : '' },
+  // 🏛 蛊师境界
+  { id: 'realm', realm: true, name: '蛊师境界', per: '每突破一境：生命 +10 · 伤害 +4% · 移速 +2% · 减伤 +2%', max: REALM_MAX,
+    cost: l => REALM_COST[l], cur: realmPer }
 ];
+/* 永久强化面板的一行：名称 · 每级效果 · 当前累计 → 下一级 · 价格按钮 */
+function shopRowHtml(item){
+  const dg = Save.data.dungeon, lv = upLv(item.id), maxed = lv >= item.max, cost = maxed ? 0 : item.cost(lv);
+  const cur = item.cur ? item.cur(lv) : '', nxt = maxed || !item.cur ? '' : item.cur(lv + 1);
+  return `<div class="shop-row">
+    <div class="shop-info"><b>${item.name}</b>　<span class="dim">Lv.${lv}/${item.max}</span>
+      <div class="shop-desc">${item.per}${cur || nxt ? ' · <b>' : ''}${cur || nxt}${cur && nxt ? ' → ' + nxt : ''}${cur || nxt ? '</b>' : ''}</div></div>
+    <button class="btn primary shop-buy${!maxed && dg.coins < cost ? ' poor' : ''}" data-id="${item.id}" ${maxed || dg.coins < cost ? 'disabled' : ''}>${maxed ? '已满级' : '🪙 ' + cost.toLocaleString('en-US')}</button>
+  </div>`;
+}
+/* 蛊师境界横幅（永久强化面板顶部） */
+function realmBannerHtml(){
+  const dg = Save.data.dungeon, lv = upLv('realm'), maxed = lv >= REALM_MAX, cost = maxed ? 0 : REALM_COST[lv];
+  return `<div class="realm-box">
+    <div><div class="realm-name">🏛 蛊师境界：${realmTitle(lv)}</div>
+      <div class="realm-sub">${lv ? `当前加成：${realmPer(lv)}` : '突破境界可永久提升生命、伤害、移速、减伤'}${maxed ? ' · 已至尊者之巅' : `　下一境【${realmTitle(lv + 1)}】：${realmPer(lv + 1)}`}</div></div>
+    <button class="btn primary shop-buy" data-id="realm" ${maxed || dg.coins < cost ? 'disabled' : ''}>${maxed ? '已满级' : '🪙 ' + cost.toLocaleString('en-US')}</button>
+  </div>`;
+}
 /* ---------- 圣物系统：地牢局内可收集的被动宝物（每局重置） ----------
  * cat：分类（atk 攻击 / def 防御 / aux 辅助 / eco 经济）
  * desc：一句话效果（圣物栏悬停、商店、获得横幅用）
@@ -1903,7 +1987,7 @@ function renderDSelect(){
       <button class="btn ghost" id="btnGuPanel">🫧 蛊虫</button>
       <button class="btn ghost" id="btnLibWeapon">⚔️ 武器升级库</button>
       <button class="btn ghost" id="btnLibRelic">📕 圣物图鉴</button>
-      <div class="map-exp">🪙 ${dg.coins} · 最深 ${dg.bestFloor} 层 · 击杀 ${dg.kills}</div>
+      <div class="map-exp">🪙 ${dg.coins} · 最深 ${dg.bestFloor} 层 · 击杀 ${dg.kills} · 🏛 ${realmTitle(upLv('realm'))}</div>
     </header>
     <div class="d-tip">
       选择一门课程进入它的地牢：<b>开宝箱、武器升级、进入下一层、复活</b>——全部需要答题！<br>
@@ -1918,17 +2002,12 @@ function renderDSelect(){
     <div class="d-tip" style="color:var(--dim)">💡 上面的横幅是上次中途退出的冒险（保存退出/关页面都会自动存档）。开始新冒险会覆盖它。</div>` : ''}
     <div class="d-grid">${cards}</div>
     <section class="chapter panel" style="margin-top:16px">
-      <div class="ch-head"><span class="ch-name">⚒️ 永久强化（金币消耗，对所有地牢永久生效）</span></div>
-      <div class="shop-list">${D_SHOP.map(item => {
-        const lv = dg.upgrades[item.id] || 0;   // 旧存档迁移前防御
-        const maxed = lv >= item.max;
-        const cost = maxed ? 0 : item.cost(lv);
-        return `<div class="shop-row">
-          <div><b>${item.name}</b>　<span class="dim">Lv.${lv}/${item.max}</span></div>
-          <button class="btn primary shop-buy" data-id="${item.id}" ${maxed || dg.coins < cost ? 'disabled' : ''}>
-            ${maxed ? '已满级' : '🪙 ' + cost}</button>
-        </div>`;
-      }).join('')}</div>
+      <div class="ch-head"><span class="ch-name">⚒️ 永久强化</span><span class="dim">金币消耗 · 对所有地牢永久生效</span></div>
+      ${realmBannerHtml()}
+      ${D_SHOP_CATS.map(([cat, label]) => {
+        const items = D_SHOP.filter(i => i.cat === cat);
+        return items.length ? `<div class="shop-cat">${label}</div><div class="shop-list">${items.map(shopRowHtml).join('')}</div>` : '';
+      }).join('')}
     </section>`;
   $('#btnDBack').onclick = () => { Sound.play('click'); renderLobby(); };
   $('#btnLibSkill').onclick = () => { Sound.play('click'); openLibrary('skill'); };
@@ -1960,7 +2039,9 @@ function renderDSelect(){
       dg.upgrades[item.id] = (dg.upgrades[item.id] || 0) + 1;
       Save.save();
       Sound.play('crit');
+      const sy = window.scrollY;   // 买完保持滚动位置（面板变长后，不然每买一次都跳回顶部）
       renderDSelect();
+      window.scrollTo(0, sy);
     };
   });
   show('dselect');
@@ -2003,13 +2084,13 @@ const Dungeon = {
       courseId, mixed, pool,
       wrongMode, wrongCleared: 0, wrongTotal: pool.length, wrongRound: 1,
       relics: [], thunderCd: 0, rageT: 0, starBonus: 0,
-      extraRevivesLeft: dg.upgrades.revive || 0, beastHideUsed: false, shop: null, shopOpen: false,
+      extraRevivesLeft: upLv('revive'), beastHideUsed: false, shop: null, shopOpen: false,
       usedIdx: new Set(),
       layerStats: { byCh: {}, byTag: {} },
       floor: 0,
       coinsEarned: 0, kills: 0, revives: 0,
-      weapon: Math.min(WEAPONS.length - 1, dg.upgrades.weapon),
-      hpMax: 100 + dg.upgrades.hp * 10,
+      weapon: Math.min(WEAPONS.length - 1, upLv('weapon')),
+      hpMax: 100 + (upLv('hp') + upLv('realm')) * 10,   // 永久强化·生命上限 + 蛊师境界
       hp: 0, dmgTakenMult: 1,
       xp: 0, level: 1, xpNeed: 30,
       buffs: { maxhp: 0, dmg: 0, spd: 0, regen: 0, proj: 0, coin: 0 },
@@ -2017,7 +2098,7 @@ const Dungeon = {
       monsters: [], bullets: [], eBullets: [], eBombs: [], effects: [], pickups: [], allies: [], sched: [], soulQueue: [], chests: [], smiths: [], shrines: [], spikes: [], soulwaves: null, darkpull: null, palms: [], soulPull: null, playerCurseT: 0, netT: 0,
       grid: null, rooms: [], startRoom: 0, bossRoom: 1, visited: new Set(), bossKilled: false,
       spring: null, portal: null, smithCool: false, guNest: null, garden: null, altars: [], miniVuln: 1, altars: [], miniVuln: 1,
-      bossQuiz: 0, bossVuln: 1, bossEnrage: 1, combo: 0, comboT: 0, maxCombo: 0, armsT: 0, waterShield: 0, shield: 0, fuyunT: 0,
+      bossQuiz: 0, bossVuln: 1, bossEnrage: 1, combo: 0, comboT: 0, maxCombo: 0, armsT: 0, waterShield: 0, shield: 0, fuyunT: 0, pShield: 0, luckLeft: 0,
       skills: [], passive: null, skillCd: {}, wall: null, inviolable: 0,
       nianT: 0, dragonT: 0, net: 0, dragonTrail: [], dragonBreath: 0,
       aim: null, fireCd: 0, invuln: 0, shakeT: 0, regenT: 0,
@@ -2035,7 +2116,7 @@ const Dungeon = {
     Save.save();
     this.buildScreen();
     // 永久强化「开局随机圣物」：按强化等级开局发放不重复的随机圣物（此前只扣了金币、从没发过）
-    const srN = dg.upgrades.startrelic || 0;
+    const srN = upLv('startrelic');
     if(srN > 0) shuffle(D_RELICS.slice()).slice(0, srN).forEach(r => this.grantRelic(r.id, 'start'));
     this.nextFloor();
     if(this.s.starBonus > 0) this.msg('🎓 凭闯关 ⭐' + this.s.starBonus + '，地牢伤害 +' + this.s.starBonus + '%！');
@@ -2283,7 +2364,7 @@ const Dungeon = {
     dg.activeRun = {
       courseId: s.courseId, mixed: s.mixed, floor: s.floor,
       wrongMode: !!s.wrongMode, wrongCleared: s.wrongCleared || 0, wrongTotal: s.wrongTotal || 0, wrongRound: s.wrongRound || 1,
-      relics: s.relics || [], starBonus: s.starBonus || 0, extraRevivesLeft: s.extraRevivesLeft || 0, beastHideUsed: !!s.beastHideUsed,
+      relics: s.relics || [], starBonus: s.starBonus || 0, extraRevivesLeft: s.extraRevivesLeft || 0, beastHideUsed: !!s.beastHideUsed, pShield: s.pShield || 0, luckLeft: s.luckLeft || 0,
       shopStock: s.shop ? s.shop.stock : undefined,
       wrongPool: s.wrongMode ? s.pool.map(p => ({ courseId: p.courseId, ci: p.ci, qi: p.qi })) : undefined,
       weapon: s.weapon, hp: s.hp, hpMax: s.hpMax, dmgTakenMult: s.dmgTakenMult,
@@ -2310,6 +2391,9 @@ const Dungeon = {
     if(hasRelic('relicJade')){ const jh = Math.round(s.hpMax * 0.3); s.hp = Math.min(s.hpMax, s.hp + jh); this.relicFlash('relicJade', '🟢 玉璧 · 过层回血 +' + jh); }   // 玉璧：每层回血30%
     if(hasRelic('relicBeastHide') && !s.beastHideUsed){ s.beastHideUsed = true; s.hpMax += 40; s.hp += 40; this.msg('🛡️ 万兽皮生效：生命上限 +40'); this.relicFlash('relicBeastHide', '🛡️ 万兽皮 · 生命上限 +40'); }   // 万兽皮：一次性
     s.smithCool = false;
+    // 永久强化：开局护盾（每层按生命上限重置）、气运护身（每层可豁免 N 次答错惩罚）
+    s.pShield = Math.round(s.hpMax * 0.08 * upLv('shieldp'));
+    s.luckLeft = upLv('luck');
     s.bullets = []; s.eBullets = []; s.eBombs = []; s.effects = []; s.pickups = []; s.floats = [];
     s.allies = []; s.sched = []; s.soulQueue = [];   // 召唤物/延时任务不跨层
     s.wall = null;
@@ -2369,6 +2453,7 @@ const Dungeon = {
       wrongMode, wrongCleared: run.wrongCleared || 0, wrongTotal: run.wrongTotal || pool.length, wrongRound: run.wrongRound || 1,
       relics: run.relics || [], thunderCd: 0, rageT: 0, starBonus: run.starBonus || 0,
       extraRevivesLeft: run.extraRevivesLeft || 0, beastHideUsed: !!run.beastHideUsed, shop: null, shopOpen: false,
+      pShield: run.pShield || 0, luckLeft: run.luckLeft === undefined ? upLv('luck') : run.luckLeft,   // 旧存档没有这两个字段：护盾 0、气运按当前强化给满
       usedIdx: new Set(usedIdx),
       layerStats: run.layerStats || { byCh: {}, byTag: {} },
       floor: run.floor,
@@ -2822,6 +2907,15 @@ const Dungeon = {
     s.usedIdx.add(pick.idx);
     return pick;
   },
+  /* 永久强化·气运护身：本层还有豁免次数就消耗 1 次并返回 true——各答题点在"答错"分支里先问它，是则不执行惩罚 */
+  useLuck(what){
+    const s = this.s;
+    if(!s || (s.luckLeft || 0) <= 0) return false;
+    s.luckLeft--;
+    this.msg('🍀 气运护身：' + what + '答错不受惩罚，可以再试一次（本层剩余 ' + s.luckLeft + ' 次）');
+    Sound.play('crit');
+    return true;
+  },
   runQuiz({ title, sub, fastOnly, keepPauseAfter, onDone }){
     const s = this.s;
     s.paused = true; s.quizOpen = true;
@@ -2853,6 +2947,13 @@ const Dungeon = {
         }
         if(correct){
           Sound.play('correct');
+          // 永久强化·知识回血：每答对一道题回复生命
+          const hq = upLv('healq');
+          if(hq > 0 && s.hp < s.hpMax){
+            const heal = Math.min(hq * 2, s.hpMax - s.hp);
+            s.hp += heal;
+            s.floats.push({ x: s.player.x, y: s.player.y - 40, text: '📖 +' + heal, color: '#4ade80', t: 0.9, size: 13 });
+          }
           // 错题清算：答对错题 → 移出错题本 + 清偿奖励（与闯关错题重练同一闭环）
           if(s.wrongMode && item.ci !== null && item.ci !== undefined){
             clearWrongQ(item.courseId, item.ci, item.qi);
@@ -2878,6 +2979,7 @@ const Dungeon = {
       fastOnly: true,
       onDone: correct => {
         const s = this.s;
+        if(!correct && this.useLuck('宝箱')) return;   // 气运护身：宝箱保留、不刷小怪
         const i = s.chests.indexOf(ch);
         if(i >= 0) s.chests.splice(i, 1);
         if(correct){
@@ -2920,6 +3022,7 @@ const Dungeon = {
           this.msg(`⚔️ 武器升级 → ${WEAPONS[s.weapon].name}！`);
           }
         } else {
+          if(this.useLuck('铁匠铺')) return;
           s.smithCool = true;
           this.msg('😵 答错了，铁匠们本层罢工…');
         }
@@ -3068,6 +3171,7 @@ const Dungeon = {
           sh.used = true;
           this.openSkillPick();
         } else {
+          if(this.useLuck('传承碑')) return;
           sh.cool = true;
           this.msg('📜 答错了，传承碑本层封印…');
         }
@@ -3168,6 +3272,7 @@ const Dungeon = {
           nest.used = true;
           this.openGuPick(pool);
         } else {
+          if(this.useLuck('蛊巢')) return;
           nest.cool = true;
           this.msg('🥚 答错了，蛊巢本层封闭…');
         }
@@ -3218,6 +3323,7 @@ const Dungeon = {
           Sound.play('pair');
           this.msg('🌿 喂养完成！【' + gdef.name + '】喂养度 ' + gu.feed + '/' + GU_FEEDMAX(guRankOf(gu.id)));
         } else {
+          if(this.useLuck('灵草圃')) return;
           garden.cool = true;
           this.msg('🌿 答错了，灵草圃本层枯萎…');
         }
@@ -3286,18 +3392,27 @@ const Dungeon = {
     try{ this['cast_' + id](); } finally { this._guMult = 1; }
   },
   /* ===================== 被动杀招公共部分 ===================== */
-  /* 被动·龙御上宾：伤害乘数（生命越低越高）。武器、杀招、召唤物的伤害都乘它 */
-  passiveDmgMult(){
+  /* 全局伤害乘数：永久强化「全局伤害」+ 蛊师境界 + 闯关星级加成（每颗闯关 ⭐ +1%，上限 28%）。
+   * 武器、杀招、召唤物、蛊虫杀招的伤害都乘它——要加一个"全局"加成，加进 permDmgMult 即可 */
+  permDmgMult(){
+    const s = this.s;
+    return 1 + 0.05 * upLv('gdam') + 0.04 * upLv('realm') + 0.01 * ((s && s.starBonus) || 0);
+  },
+  /* 被动·龙御上宾：生命越低伤害越高（最高 +60%）。单独一项——技能栏的"伤害+x%"只显示它 */
+  longyuMult(){
     const s = this.s;
     if(!s || s.passive !== 'longyushangbin' || !s.hpMax) return 1;
     return 1 + 0.6 * (1 - Math.max(0, s.hp) / s.hpMax);
+  },
+  passiveDmgMult(){
+    return this.permDmgMult() * this.longyuMult();
   },
   /* 被动槽在技能栏上的实时状态短句 */
   passiveStatus(){
     const s = this.s;
     switch(s.passive){
       case 'sanqiguilai':    return '复活待触发';
-      case 'longyushangbin': return '伤害+' + Math.round((this.passiveDmgMult() - 1) * 100) + '%';
+      case 'longyushangbin': return '伤害+' + Math.round((this.longyuMult() - 1) * 100) + '%';
       case 'xueyuhu':        return '回血中';
       case 'cuohoumujia':    return '减伤 ' + 10 * (s.woodStacks || 0) + '%';
       case 'sanxihouxian':   return (s.foreseeCd || 0) > 0 ? '预知 ' + Math.ceil(s.foreseeCd) + 's' : '预知就绪';
@@ -4238,7 +4353,7 @@ const Dungeon = {
     s.playerLockT = Math.max(0, (s.playerLockT || 0) - dt);
     s.rageT = Math.max(0, (s.rageT || 0) - dt);   // 血怒蛊狂暴倒计时
     const v = (s.playerLockT || 0) > 0 ? { x: 0, y: 0 } : this.moveVec();
-    const sp = 170 * (1 + 0.06 * Save.data.dungeon.upgrades.speed) * (1 + 0.08 * (s.buffs.spd || 0)) * ((s.nianT || 0) > 0 ? 1.2 : 1) * ((s.fuyunT || 0) > 0 ? 1.1 : 1) * (hasRelic('relicWind') ? 1.15 : 1);
+    const sp = 170 * (1 + 0.06 * upLv('speed') + 0.02 * upLv('realm')) * (1 + 0.08 * (s.buffs.spd || 0)) * ((s.nianT || 0) > 0 ? 1.2 : 1) * ((s.fuyunT || 0) > 0 ? 1.1 : 1) * (hasRelic('relicWind') ? 1.15 : 1);
     const p = s.player;
     // 卡墙自愈：身体嵌在墙里（或坐标异常）时，往哪个方向走都会被判碰撞——每帧查一次，发现就就近挪回合法站位
     if(!isFinite(p.x) || !isFinite(p.y) || this.circleBlocked(p.x, p.y, p.r)) this.settlePlayer();
@@ -4275,16 +4390,17 @@ const Dungeon = {
     s.msgT = Math.max(0, s.msgT - dt);
     s.unstuckCd = Math.max(0, (s.unstuckCd || 0) - dt);   // 🆘 脱离卡死冷却
     if(s.wall){ s.wall.t -= dt; if(s.wall.t <= 0) s.wall = null; }
-    // 福运加持：冷却恢复加速×1.5
+    // 福运加持：冷却恢复加速×1.5；永久强化·冷却缩减 +5%/级；岁月沙漏 ×1.4
     const cdRate = (s.fuyunT || 0) > 0 ? 1.5 : 1;
     const bossAlive = s.monsters.some(mm => mm.type === 'boss' && mm.aggro);
-    for(const id in s.skillCd){ if(s.skillCd[id] > 0) s.skillCd[id] = Math.max(0, s.skillCd[id] - dt * cdRate * (bossAlive ? 0.6 : 1) * (hasRelic('relicHourglass') ? 1.4 : 1)); }
+    for(const id in s.skillCd){ if(s.skillCd[id] > 0) s.skillCd[id] = Math.max(0, s.skillCd[id] - dt * cdRate * (bossAlive ? 0.6 : 1) * (hasRelic('relicHourglass') ? 1.4 : 1) * (1 + 0.05 * upLv('cdr'))); }
     // 自动回血天赋
-    if(s.buffs.regen > 0){
+    const regenAll = 2 * (s.buffs.regen || 0) + upLv('regenp');   // 天赋回血 + 永久强化·生命回复（每 2 秒）
+    if(regenAll > 0){
       s.regenT += dt;
       if(s.regenT >= 2){
         s.regenT -= 2;
-        if(s.hp < s.hpMax) s.hp = Math.min(s.hpMax, s.hp + 2 * s.buffs.regen);
+        if(s.hp < s.hpMax) s.hp = Math.min(s.hpMax, s.hp + regenAll);
       }
     }
     // 被动·血愈湖：每 2 秒回复 2.5% 最大生命
@@ -4896,14 +5012,14 @@ const Dungeon = {
     if(!best || s.fireCd > 0) return;
     const w = WEAPONS[s.weapon];
     const nianOn = (s.nianT || 0) > 0, dragonOn = (s.dragonT || 0) > 0, armsOn = (s.armsT || 0) > 0;
-    s.fireCd = 1 / (w.rate * (nianOn ? 1.5 : 1) * (armsOn ? 1.8 : 1) * ((s.rageT || 0) > 0 ? 1.5 : 1));   // 血怒蛊：攻速+50%
+    s.fireCd = 1 / (w.rate * (1 + 0.05 * upLv('firerate')) * (nianOn ? 1.5 : 1) * (armsOn ? 1.8 : 1) * ((s.rageT || 0) > 0 ? 1.5 : 1));   // 永久强化·攻速 + 血怒蛊：攻速+50%
     const ang = Math.atan2(best.y - p.y, best.x - p.x);
-    const n = w.spread + Math.min(2, s.buffs.proj || 0) + (dragonOn ? 2 : 0) + (armsOn ? 2 : 0) + (hasRelic('relicSwordPill') ? 1 : 0);
-    const dmg = Math.round(w.dmg * (1 + 0.15 * (s.buffs.dmg || 0)) * (nianOn ? 1.6 : 1) * (dragonOn ? 2 : 1) * (armsOn ? 1.3 : 1) * (1 + 0.05 * (Save.data.dungeon.upgrades.gdam || 0)) * (1 + 0.01 * (s.starBonus || 0)) * this.passiveDmgMult());
+    const n = w.spread + Math.min(2, s.buffs.proj || 0) + upLv('proj') + (dragonOn ? 2 : 0) + (armsOn ? 2 : 0) + (hasRelic('relicSwordPill') ? 1 : 0);
+    const dmg = Math.round(w.dmg * (1 + 0.15 * (s.buffs.dmg || 0)) * (nianOn ? 1.6 : 1) * (dragonOn ? 2 : 1) * (armsOn ? 1.3 : 1) * this.passiveDmgMult());   // 永久强化·全局伤害 / 蛊师境界 / 闯关星级 / 龙御上宾都乘在 passiveDmgMult 里（与杀招、召唤物共用）;
     const spd = w.speed || 380, spreadAng = w.spreadAng || 0.14;
     for(let i = 0; i < n; i++){
       const off = (i - (n - 1) / 2) * spreadAng;
-      s.bullets.push({ x: p.x, y: p.y, vx: Math.cos(ang + off) * spd, vy: Math.sin(ang + off) * spd, r: w.size / 2, dmg, seed: Math.random() * 10, pierce: w.pierce || 0, explodeR: w.explodeR || 0, boom: !!w.boom, fx: w.fx, flyT: 0, crit: Math.random() < 0.15 + (hasRelic('relicStarDisk') ? 0.15 : 0) });
+      s.bullets.push({ x: p.x, y: p.y, vx: Math.cos(ang + off) * spd, vy: Math.sin(ang + off) * spd, r: w.size / 2, dmg, seed: Math.random() * 10, pierce: w.pierce || 0, explodeR: w.explodeR || 0, boom: !!w.boom, fx: w.fx, flyT: 0, crit: Math.random() < 0.15 + 0.03 * upLv('crit') + (hasRelic('relicStarDisk') ? 0.15 : 0) });
     }
     // 枪口闪光（武器越高级越明显）
     this.addEffect('ring', p.x + Math.cos(ang) * 16, p.y + Math.sin(ang) * 16, { r0: 2, r1: 8 + (s.weapon + 1) * 4, color: w.color, dur: 0.09 });
@@ -4948,10 +5064,10 @@ const Dungeon = {
           if((m.charmT || 0) > 0) continue;                  // 倒戈中的怪物是友军：弹丸穿过
         if(Math.hypot(m.x - b.x, m.y - b.y) < m.r + b.r){
           // 连杀 Combo：3秒内连续击杀累积伤害加成
-          const comboBonus = s.combo >= 15 ? 0.3 : (s.combo >= 10 ? 0.2 : (s.combo >= 5 ? 0.1 : 0));
+          const comboBonus = (s.combo >= 15 ? 0.3 : (s.combo >= 10 ? 0.2 : (s.combo >= 5 ? 0.1 : 0))) + (s.combo >= 5 ? 0.05 * upLv('combo') : 0);   // 永久强化·连杀强化：加成 +5%/级
           let dealt = b.dmg * (m.curse > 0 ? 1.5 : 1) * (1 + comboBonus);
           if(m.type === 'boss') dealt *= (s.bossVuln || 1);
-          if(b.crit) dealt *= 1.7;                         // 暴击：×1.7
+ if(b.crit) dealt *= 1.7 + 0.1 * upLv('critdmg');   // 暴击：基础 ×1.7，永久强化·暴击伤害每级 +0.1
           if(m.type === 'miniboss') dealt *= (s.miniVuln || 1);
           if(m.affix === '坚甲') dealt *= 0.7;             // 精英词缀：坚甲减伤30%
           dealt = Math.round(dealt);
@@ -5227,13 +5343,13 @@ const Dungeon = {
         Sound.play('click');
       }
     }
-    // BOSS 地刺（半血解锁）：玩家脚下红圈预警 1 秒后爆发
+    // BOSS 地刺（半血解锁）：玩家脚下红圈预警 1 秒后爆发。伤害倍率就地计算——原先引用的 dmgMult 不在本函数作用域，每 8 秒抛一次异常被主循环吞掉，地刺从没放出来过
     const bossSp = s.monsters.find(m => m.type === 'boss');
     if(bossSp && bossSp.aggro && bossSp.hp < bossSp.hpMax * 0.5){
       bossSp.spikeCd = (bossSp.spikeCd === undefined ? 4 : bossSp.spikeCd - dt);
       if(bossSp.spikeCd <= 0){
         bossSp.spikeCd = 8;
-        s.spikes.push({ x: p.x, y: p.y, t: 0, dur: 1.0, r: 72, dmg: Math.round(25 * dmgMult) });
+        s.spikes.push({ x: p.x, y: p.y, t: 0, dur: 1.0, r: 72, dmg: Math.round(25 * s.dmgTakenMult * Math.pow(1.16, s.floor - 1)) });
         Sound.play('click');
       }
     }
@@ -5283,7 +5399,7 @@ const Dungeon = {
     s.kills++;
     // 连杀 Combo：3秒内连续击杀
     s.combo = (s.combo || 0) + 1;
-    s.comboT = 3;
+    s.comboT = 3 + 0.5 * upLv('combo');   // 永久强化·连杀强化：连杀计时 +0.5 秒/级
     s.maxCombo = Math.max(s.maxCombo || 0, s.combo);
     if(s.combo >= 5){
       s.floats.push({ x: m.x, y: m.y - m.r - 24, text: 'COMBO ×' + s.combo, color: s.combo >= 15 ? '#f97316' : '#fbbf24', t: 0.9, size: s.combo >= 10 ? 18 : 15 });
@@ -5400,13 +5516,13 @@ const Dungeon = {
     const s = this.s, p = s.player;
     s.pickups = s.pickups.filter(pk => {
       const d = Math.hypot(p.x - pk.x, p.y - pk.y) || 1;
-      if(d < (pk.type === 'xp' ? 120 : 100)){
+      if(d < (pk.type === 'xp' ? 120 : 100) * (1 + 0.2 * upLv('magnet'))){   // 永久强化·拾取范围
         pk.x += (p.x - pk.x) / d * 230 * dt;
         pk.y += (p.y - pk.y) / d * 230 * dt;
       }
       if(d < 20){
         if(pk.type === 'coin'){ s.coinsEarned++; }
-        else if(pk.type === 'xp'){ this.addXp(1); }
+        else if(pk.type === 'xp'){ this.addXp(1 + 0.08 * upLv('xp')); }   // 永久强化·经验加成
         else {
           s.hp = Math.min(s.hpMax, s.hp + 10);
           s.floats.push({ x: pk.x, y: pk.y, text: '+10', color: '#4ade80', t: 0.7 });
@@ -5437,6 +5553,9 @@ const Dungeon = {
     if(s.invuln > 0 || (s.inviolable || 0) > 0 || s.over) return;
     // 乱意散梦/命运歌诅咒：诅咒期间受伤 +50%
     if((s.playerCurseT || 0) > 0) dmg = Math.round(dmg * 1.5);
+    // 永久强化·减伤 + 蛊师境界减伤
+    const dr = 0.04 * upLv('armor') + 0.02 * upLv('realm');
+    if(dr > 0) dmg = Math.max(1, Math.round(dmg * (1 - dr)));
     // 被动·三息后现：预知已然，免疫这一次攻击（之后进入 8 秒冷却）
     if(s.passive === 'sanxihouxian' && (s.foreseeCd || 0) <= 0){
       s.foreseeCd = 8;
@@ -5459,6 +5578,14 @@ const Dungeon = {
       s.shield -= abs;
       dmg -= abs;
       s.floats.push({ x: s.player.x, y: s.player.y - 22, text: '水幕 -' + abs, color: '#38bdf8', t: 0.6 });
+      if(dmg <= 0){ Sound.play('pair'); return; }
+    }
+    // 永久强化·开局护盾：先扣护盾值（与水幕天华互不影响）
+    if((s.pShield || 0) > 0 && dmg > 0){
+      const abs2 = Math.min(s.pShield, dmg);
+      s.pShield -= abs2;
+      dmg -= abs2;
+      s.floats.push({ x: s.player.x, y: s.player.y - 22, text: '🛡 -' + abs2, color: '#a5b4fc', t: 0.6 });
       if(dmg <= 0){ Sound.play('pair'); return; }
     }
     // 被动·挫厚木身甲：挨打叠减伤；被动·免劫杀招：单次伤害封顶
@@ -5548,7 +5675,7 @@ const Dungeon = {
     Sound.play('lose');
     this.runQuiz({
       title: '💀 勇者倒下了！',
-      sub: '答对即可原地满血复活（之后怪物伤害 +15%）；答错冒险结束（金币保留 80%）',
+      sub: '答对即可原地满血复活（之后怪物伤害 +15%）；答错冒险结束（金币保留 80%）' + (s.extraRevivesLeft > 0 ? '；答错可消耗 ' + s.extraRevivesLeft + ' 次答题复活机会换题重答' : ''),
       fastOnly: false,
       keepPauseAfter: true,
       onDone: correct => {
@@ -5566,8 +5693,14 @@ const Dungeon = {
           });
           s.paused = false;
           this.msg('✨ 复活！知识让你重返战场！');
-        } else {
-          this.finishRun(true);
+ } else if(s.extraRevivesLeft > 0){
+   // 永久强化·答题复活：答错不死，扣 1 次机会换一道题重答
+   s.extraRevivesLeft--;
+   Sound.play('crit');
+   this.msg('🛡️ 答题复活机会发动！换一道题再战（剩余 ' + s.extraRevivesLeft + ' 次）');
+   this.playerDie();
+ } else {
+   this.finishRun(true);
         }
       }
     });
@@ -5773,7 +5906,7 @@ const Dungeon = {
     s.over = true;
     const dg = Save.data.dungeon;
     dg.activeRun = null;          // 局终（死亡/结算撤离）：清进行中存档
-    const banked = died ? Math.floor(s.coinsEarned * 0.8) : s.coinsEarned;
+    const banked = Math.floor(s.coinsEarned * (died ? 0.8 : 1) * (1 + 0.1 * upLv('coin')));   // 永久强化·金币加成：入账 +10%/级
     dg.coins += banked;
     dg.kills += s.kills;
     const expGain = s.floor * 10 + s.kills * 2;
@@ -6992,7 +7125,8 @@ const Dungeon = {
     ctx.font = 'bold 15px sans-serif';
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
-    ctx.fillText(`🏰 第 ${s.floor} 层 · Lv.${s.level}`, 14, 22);
+    const realmLv = upLv('realm');
+    ctx.fillText(`🏰 第 ${s.floor} 层 · Lv.${s.level}${realmLv ? ' · ' + realmTitle(realmLv) : ''}`, 14, 22);
     const bw = 200, bx = (D_W - bw) / 2;
     ctx.fillStyle = '#0a0d1c';
     ctx.fillRect(bx, 8, bw, 20);
@@ -7001,7 +7135,7 @@ const Dungeon = {
     ctx.fillStyle = '#fff';
     ctx.font = 'bold 11px sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText(`${Math.ceil(s.hp)}/${s.hpMax}`, bx + bw / 2, 18);
+    ctx.fillText(`${Math.ceil(s.hp)}/${s.hpMax}${(s.pShield || 0) > 0 ? ' +' + s.pShield : ''}`, bx + bw / 2, 18);
     ctx.fillStyle = '#0a0d1c';
     ctx.fillRect(bx, 31, bw, 7);
     ctx.fillStyle = '#3b82f6';
