@@ -1734,7 +1734,7 @@ const D_SKILLS = [
     { id: 'wanda',          name: '万我大手印', dao: '人道', desc: '【蛊虫专属·万我9转】掌缘生灭——金色巨掌从天拍落：全屏拍击+眩晕', cd: 58, color: '#fde68a', guOnly: true },
     { id: 'wanj',           name: '万戟',       dao: '戟道', desc: '【蛊虫专属·万戟8转】千戟林立从地刺出：范围重创+击退', cd: 38, color: '#94a3b8', guOnly: true },
     { id: 'anxuan',         name: '暗漩',       dao: '气道', desc: '【蛊虫专属·暗漩8转】黑白巨漩吞噬战场：漩涡内怪物持续被拉向漩心并受创', cd: 32, color: '#64748b', guOnly: true },
-    { id: 'hunyin',         name: '此去经年梦·浪荡魂音', dao: '音道', desc: '【蛊虫专属·魂音9转】金红蓝三段魂音荡涤：全屏音波依次扩散，命中眩晕', cd: 38, color: '#93c5fd', guOnly: true }
+    { id: 'hunyin',         name: '此去经年梦浪荡魂音', dao: '音道', desc: '【蛊虫专属·魂音9转】金红蓝三段魂音荡涤：全屏音波依次扩散，命中眩晕', cd: 38, color: '#93c5fd', guOnly: true }
 ];
 /* 召唤物（友军）属性表：召唤类杀招（年兽召来/魂兽召来/豆神兵卒）用。
  * ghost=魂体穿墙；boomR=贴身自爆；ranged=远程（range 为射程）；healer=疗伤；fear=尊者面前胆怯 */
@@ -1774,7 +1774,7 @@ const D_GU = [
     { id: 'guWanda',    name: '万我蛊',   rank: 9, skill: 'wanda',        basis: '明确', emoji: '✋', gdesc: '人道九转仙蛊（巨阳体系），万我大手印掌缘生灭' },
     { id: 'guWanj',     name: '万戟蛊',   rank: 8, skill: 'wanj',         basis: '推断', emoji: '🔱', gdesc: '戟道八转蛊虫（据戟道流派推断），万戟林立破尽万法' },
     { id: 'guAnxuan',   name: '暗漩蛊',   rank: 8, skill: 'anxuan',       basis: '推断', emoji: '⚫', gdesc: '气道八转蛊虫（据气道流派推断），黑白暗漩吞噬万物' },
-    { id: 'guHouyin',   name: '魂音蛊',   rank: 9, skill: 'hunyin',       basis: '推断', emoji: '🎶', gdesc: '音道九转蛊虫（据音道流派推断），此去经年梦·浪荡魂音荡涤神魂' }
+    { id: 'guHouyin',   name: '魂音蛊',   rank: 9, skill: 'hunyin',       basis: '推断', emoji: '🎶', gdesc: '音道九转蛊虫（据音道流派推断），此去经年梦浪荡魂音荡涤神魂' }
 ];
 const GU_USES = rank => ({ 6: 3, 7: 4, 8: 5, 9: 6 }[rank] || 3);       // 满喂养催发次数
 const GU_FEEDMAX = rank => (rank - 3) * 2;                            // 喂养度上限（半格）
@@ -3992,7 +3992,7 @@ const Dungeon = {
       { t: 0, delay: 0.9, color: '#60a5fa', hitList: [], dmg }
     ];
     Sound.play('win');
-    this.msg('🎶 此去经年梦·浪荡魂音！三段魂音荡涤神魂！');
+    this.msg('🎶 此去经年梦浪荡魂音！三段魂音荡涤神魂！');
   },
 
   /* BOSS 技能执行器：按 bossKind 的技能池轮换施放 */
@@ -5924,7 +5924,7 @@ const Dungeon = {
         }
       }
     }
-    // 此去经年梦·浪荡魂音：金/红/蓝三段音波环依次全屏扩散
+    // 此去经年梦浪荡魂音：金/红/蓝三段音波环依次全屏扩散
     if(s.soulwaves){
       const cols3 = ['#fbbf24', '#f87171', '#60a5fa'];
       s.soulwaves.forEach((wv, i) => {
